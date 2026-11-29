@@ -1,3 +1,5 @@
+[English](README.md) | [简体中文](README_Simplified_Chinese.md) | [繁體中文](README_Classical_Chinese.md)
+
 # macOS · Web Desktop
 
 一个用纯 HTML / CSS / JavaScript 写成的 **macOS Sonoma 风格网页桌面**。单文件应用，无需构建、无需框架、无需联网（图标本地加载），双击 `index.html` 就能用。
