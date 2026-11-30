@@ -15,6 +15,7 @@
     --hl: #0a7cff;
   }
   *{ box-sizing:border-box; margin:0; padding:0; -webkit-user-select:none; user-select:none; }
+  img, .appicon-wrap, .appicon-wrap img{ -webkit-user-drag:none; user-drag:none; }
   html,body{ height:100%; overflow:hidden; font-family:var(--font); }
   body{
     background:#000; color:#fff; position:relative;
@@ -40,11 +41,11 @@
     transition:filter .34s cubic-bezier(.3,.7,.2,1), transform .42s cubic-bezier(.3,.7,.2,1);
     will-change:filter;
   }
-  body.dim-wall #wall{ filter:blur(26px) brightness(.7) saturate(1.18); transform:scale(1.05); }
+  body.dim-wall #wall{ filter:blur(42px) brightness(.62) saturate(1.2); transform:scale(1.06); }
   #windows{ transition:opacity .28s ease; }
   body.dim-wall #windows{ opacity:.02; pointer-events:none; }
   #deskicons{ transition:opacity .28s ease; }
-  body.dim-wall #deskicons{ opacity:.12; pointer-events:none; }
+  body.dim-wall #deskicons{ opacity:0; visibility:hidden; pointer-events:none; }
   #desktop::after{
     content:""; position:absolute; inset:0; pointer-events:none;
     background:linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,0) 14%);
@@ -340,7 +341,8 @@
   }
   #launchpad::before{
     content:""; position:absolute; inset:0; z-index:0; display:block;
-    background:rgba(14,14,22,.46);
+    background:rgba(10,10,16,.52);
+    -webkit-backdrop-filter:blur(30px) saturate(1.15); backdrop-filter:blur(30px) saturate(1.15);
   }
   #launchpad > *{ position:relative; z-index:1; }
   #launchpad.show{ display:flex; opacity:1; }
@@ -357,18 +359,19 @@
     font-family:inherit; -webkit-user-select:text; user-select:text;
   }
   .lp-search input::placeholder{ color:rgba(255,255,255,.6); }
-  .lp-grid{ display:grid; grid-template-columns:repeat(7, 120px); gap:42px 8px; justify-content:center; margin-top:5.5vh; }
+  /* flex 换行：最后一行不满 7 个时也能居中（真实启动台行为） */
+  .lp-grid{ display:flex; flex-wrap:wrap; justify-content:center; width:896px; max-width:94vw; gap:34px 8px; margin-top:5.5vh; }
   .lp-item{
-    width:120px; text-align:center; cursor:pointer; padding:4px 0 6px; border-radius:10px;
+    width:120px; flex:0 0 120px; text-align:center; cursor:pointer; padding:4px 0 6px; border-radius:10px;
   }
   #launchpad.show .lp-item{ animation:lpItem .26s cubic-bezier(.2,.9,.3,1); }
   @keyframes lpItem{ from{ transform:scale(.86) } to{ transform:none } }
   .lp-item:hover .ic{ transform:scale(1.06); }
   .lp-item .ic{
-    width:68px; height:68px; margin:0 auto 8px; transition:transform .14s cubic-bezier(.2,.9,.3,1);
+    width:82px; height:82px; margin:0 auto 9px; transition:transform .14s cubic-bezier(.2,.9,.3,1);
     filter:drop-shadow(0 4px 8px rgba(0,0,0,.32));
   }
-  .lp-item .ic .appicon-wrap{ width:74px; height:74px; }
+  .lp-item .ic .appicon-wrap{ width:82px; height:82px; }
   .lp-item .nm{ font-size:12.5px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.5); font-weight:500; letter-spacing:0; }
 
   /* ---------- Context menu ---------- */
@@ -441,7 +444,7 @@
 
   /* ---------- Notification Center ---------- */
   #ncpanel{
-    position:fixed; top:0; right:0; bottom:0; width:346px; z-index:9200;
+    position:fixed; top:0; right:0; bottom:0; width:346px; z-index:8900;
     padding:calc(var(--menu-h) + 8px) 12px 12px;
     background:rgba(240,240,244,.42);
     -webkit-backdrop-filter:blur(50px) saturate(170%); backdrop-filter:blur(50px) saturate(170%);
@@ -475,7 +478,7 @@
   .pad{ padding:18px; }
   .center{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:14px; }
   .muted{ color:#6b6b70; }
-  .calc{ display:flex; flex-direction:column; height:100%; background:#f3f3f5; padding:9px; gap:7px; outline:none; }
+  .calc{ display:flex; flex-direction:column; height:100%; max-width:360px; max-height:560px; margin:auto; background:#f3f3f5; padding:9px; gap:7px; outline:none; }
   .cdisp{
     flex:0 0 auto; height:58px; display:flex; flex-direction:column; justify-content:flex-end;
     align-items:flex-end; padding:0 10px 5px; border-radius:9px; background:rgba(0,0,0,.05);
@@ -528,7 +531,7 @@
   .notes .ntb{ display:flex; align-items:center; gap:4px; padding:5px 12px; border-bottom:.5px solid rgba(0,0,0,.07); }
   .notes .ndate{ font-size:11.5px; color:#8a8a8e; }
   .notes .doc{
-    flex:1; overflow:auto; padding:16px 24px 24px; outline:none;
+    flex:1; overflow:auto; padding:16px 24px 24px; outline:none; max-width:760px;
     font-size:13.5px; line-height:1.75; color:#1d1d1f; -webkit-user-select:text; user-select:text;
   }
   .notes .ntitle{ font-size:20px; font-weight:700; letter-spacing:-.018em; margin-bottom:2px; color:#1d1d1f; }
@@ -608,6 +611,10 @@
   .window[data-app="about"]{ min-width:300px; min-height:0; }
   .window[data-app="about"] .wintitle .ti{ display:none; }
   .window[data-app="about"] .winbody{ overflow:hidden; }
+  .window[data-app="tv"] .winbar, .window[data-app="timemachine"] .winbar{
+    background:rgba(26,26,30,.94); border-bottom-color:rgba(255,255,255,.09); }
+  .window[data-app="tv"] .wintitle, .window[data-app="timemachine"] .wintitle{ color:#e6e6ea; }
+  .window[data-app="tv"] .wintitle .appicon-wrap, .window[data-app="timemachine"] .wintitle .appicon-wrap{ filter:none; }
   .window[data-app="about"] .light.min,
   .window[data-app="about"] .light.max{ background:#dcdce0 !important; box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08); }
   .window[data-app="about"] .winbar:hover .light.min::after,
@@ -616,8 +623,10 @@
     padding:15px 22px 13px; display:flex; flex-direction:column; align-items:center; justify-content:center;
     min-height:100%; box-sizing:border-box; text-align:center;
   }
-  .aboutpane .dev{ width:214px; height:122px; margin-bottom:13px; flex:0 0 auto; }
+  .aboutpane .dev{ width:246px; height:164px; margin-bottom:10px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
   .aboutpane .dev svg{ width:100%; height:100%; display:block; }
+  .aboutpane .dev img{ max-width:100%; max-height:100%; width:auto; height:auto; display:block; }
+  body.dark .aboutpane .dev img{ filter:drop-shadow(0 0 1px rgba(255,255,255,.28)); }
   .aboutpane h2{ font-size:17px; font-weight:600; color:#1d1d1f; letter-spacing:-.01em; line-height:1.2; }
   .aboutpane .ver{ font-size:11px; color:#8a8a8e; margin-top:3px; }
   .aboutpane .specs{
@@ -635,6 +644,14 @@
     box-shadow:0 .5px 1.5px rgba(0,0,0,.07); display:inline-flex; align-items:center;
   }
   .aboutpane .moreinfo:active{ background:linear-gradient(180deg,#e9e9ed,#e2e2e6); }
+  .aboutpane .syslink{
+    display:none; margin-top:8px; height:24px; padding:0 15px; border-radius:6px;
+    border:.5px solid rgba(0,0,0,.13); background:linear-gradient(180deg,#fdfdfe,#eff0f2);
+    color:#1d1d1f; font:inherit; font-size:11.5px; cursor:default;
+    box-shadow:0 .5px 1.5px rgba(0,0,0,.07);
+  }
+  .aboutpane.expanded .syslink{ display:inline-flex; align-items:center; }
+  body.dark .aboutpane .syslink{ background:linear-gradient(180deg,#3a3a3e,#333338); color:#f0f0f2; border-color:rgba(255,255,255,.14); }
   .aboutpane .note{ margin-top:11px; font-size:10.5px; color:#a9a9af; }
   body.dark .aboutpane h2,
   body.dark .aboutpane .specs .v{ color:#f2f2f7; }
@@ -649,6 +666,10 @@
   .scrollbar::-webkit-scrollbar{ width:9px; }
   .scrollbar::-webkit-scrollbar-thumb{ background:rgba(0,0,0,.22); border-radius:5px; border:2px solid transparent; background-clip:padding-box; }
   .scrollbar::-webkit-scrollbar-track{ background:transparent; }
+  body.dark .scrollbar::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.26); border:2px solid transparent; background-clip:padding-box; }
+  body.dark .src::-webkit-scrollbar{ width:9px; }
+  body.dark .src::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.2); border-radius:5px; border:2px solid transparent; background-clip:padding-box; }
+  body.dark .src::-webkit-scrollbar-track{ background:transparent; }
 
   /* ===== 通用 macOS 应用外壳 ===== */
   .app{ display:flex; flex-direction:column; height:100%; }
@@ -690,6 +711,7 @@
   .src .it:hover{ background:rgba(0,0,0,.045); }
   .src .it.on{ background:rgba(0,0,0,.085); color:#1d1d1f; font-weight:500; }
   .src .it .ic{ width:16px; display:flex; align-items:center; justify-content:center; color:#8a8a8e; flex:0 0 16px; }
+  .src .it > span:last-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
   .src .it.on .ic{ color:#0a7cff; }
   .badge{ font-size:11px; background:#ff3b30; color:#fff; border-radius:9px; padding:0 6px; margin-left:auto; }
   /* 访达文件网格 */
@@ -1111,6 +1133,11 @@
   body.dark .nc-notif .b{ color:#c9c9cf; }
   body.dark .nc-hint{ color:#7a7a82; }
   /* 深色模式补充：修正写死颜色的元素 */
+  /* 内联写死 #1d1d1f 的标题/名称（音乐曲名、语音备忘录标题、字体册字体名、
+     邮件发件人、词典条目等）在深色下一律提亮 */
+  body.dark [style*="color:#1d1d1f"]{ color:#f0f0f2 !important; }
+  body.dark #fbSizeV{ color:#c9c9cf !important; }
+  body.dark #csSrc{ color:#d8d8dc !important; }
   body.dark .mail .mh1{ color:#f2f2f7; }
   body.dark .mail .mbody{ color:#c9c9cf; }
   body.dark .mail .mmeta{ color:#8a8a92; border-bottom-color:rgba(255,255,255,.1); }
@@ -1156,12 +1183,16 @@
 
   /* ---------- 登录 / 锁屏界面 ---------- */
   body.locked #wall{ filter:blur(46px) brightness(.68) saturate(1.24); transform:scale(1.07); }
-  body.locked #windows, body.locked #deskicons{ opacity:0; pointer-events:none; }
-  body.locked #menubar, body.locked #dockwrap{ opacity:0; pointer-events:none; }
+  /* 用 visibility 而不只是 opacity：登录遮罩的 backdrop-filter 会采样到
+     opacity:0 但仍在合成层里的内容，出现图标残影 */
+  body.locked #windows, body.locked #deskicons{ opacity:0; visibility:hidden; pointer-events:none; }
+  body.locked #menubar, body.locked #dockwrap{ opacity:0; visibility:hidden; pointer-events:none; }
   body.locked #desktop::after{ opacity:0; }
   .login{
     position:fixed; inset:0; z-index:9950; display:none; flex-direction:column; align-items:center;
-    color:#fff; background:rgba(8,8,12,.2); user-select:none;
+    color:#fff; background:rgba(8,8,12,.42);
+    -webkit-backdrop-filter:blur(26px) saturate(1.08); backdrop-filter:blur(26px) saturate(1.08);
+    user-select:none;
   }
   .login.show{ display:flex; animation:lgIn .5s cubic-bezier(.2,.9,.3,1) both; }
   .login.out{ animation:lgOut .42s cubic-bezier(.4,0,.7,.4) both; }
@@ -1169,7 +1200,7 @@
   @keyframes lgOut{ to{ opacity:0; transform:scale(1.03) } }
   .login::after{
     content:""; position:absolute; inset:0; pointer-events:none;
-    background:radial-gradient(125% 95% at 50% 2%, rgba(0,0,0,.06), rgba(0,0,0,.34) 100%);
+    background:radial-gradient(125% 95% at 50% 2%, rgba(0,0,0,.10), rgba(0,0,0,.46) 100%);
   }
   .lg-top{ position:relative; z-index:1; padding-top:12.5vh; text-align:center; }
   .lg-date{
@@ -1329,6 +1360,10 @@
   .notes .side .n.active{ background:#ffeaa0 !important; }
   .notes .side .n.active .nh{ color:#4a3a00; }
   .notes .side .n.active .np{ color:#8a7020; }
+  /* 深色模式必须同样用 !important 压过上面的浅色选中态，否则浅字配黄底看不清 */
+  body.dark .notes .side .n.active{ background:#4d3f14 !important; }
+  body.dark .notes .side .n.active .nh{ color:#ffd60a; }
+  body.dark .notes .side .n.active .np{ color:#c4ad68; }
   body.dark .notes .side .n .nh{ color:#eee; }
   body.dark .notes .side .n .np{ color:#8a8a92; }
   /* 日历侧栏：单行不换行 */
@@ -1687,6 +1722,396 @@
   }
   .safside .sic.rl{ background:rgba(0,0,0,.07); color:#8a8a8e; }
   .safside .sn{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* ========== 新增系统应用通用骨架 ========== */
+  .pod,.tva,.bka,.stka,.nwa,.vma,.dica,.fba,.dua,.sea,.tma{ display:flex; height:100%; min-width:0; }
+  .pod .main,.tva .main,.bka .main,.stka .main,.nwa .main,.dica .main,.fba .main,.dua .main,.sea .main,.vma .main{ flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden; }
+  .nwbody,.podbody,.bkbody,.vmbody,.dicbody{ flex:1; min-height:0; overflow:auto; padding:20px 22px 24px; }
+  .h1{ font-size:22px; font-weight:700; letter-spacing:-.022em; color:#1d1d1f; }
+  .h2{ font-size:13px; font-weight:600; color:#8a8a8e; letter-spacing:.01em; margin:20px 0 10px; }
+  .h2:first-child{ margin-top:0; }
+  .subtle{ font-size:12px; color:#8a8a8e; }
+  .chiprow{ display:flex; gap:7px; padding:9px 16px; border-bottom:.5px solid rgba(0,0,0,.08); overflow-x:auto; }
+  .chip{ height:24px; padding:0 11px; border-radius:12px; display:flex; align-items:center; font-size:12px;
+         color:#3c3c43; background:rgba(0,0,0,.05); cursor:default; white-space:nowrap; }
+  .chip.on{ background:#0a7cff; color:#fff; }
+  body.dark .chip{ background:rgba(255,255,255,.09); color:#e6e6ea; }
+  body.dark .h1,body.dark .nwbody,body.dark .podbody,body.dark .bkbody{ color:#e8e8ec; }
+
+  /* ---------- 播客 ---------- */
+  .podcov{ height:132px; border-radius:10px; position:relative; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,.18); }
+  .podcov::after{ content:""; position:absolute; inset:0; background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,0) 46%); }
+  .podcov .art{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:800; color:rgba(255,255,255,.9); text-shadow:0 2px 12px rgba(0,0,0,.28); letter-spacing:-.04em; }
+  .podcov b{ position:absolute; left:10px; bottom:9px; right:10px; color:#fff; font-size:12px; font-weight:700;
+             text-shadow:0 1px 3px rgba(0,0,0,.45); letter-spacing:-.01em; }
+  .podgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:16px 14px; }
+  .newdot{ width:7px; height:7px; border-radius:50%; background:#0a7cff; flex:0 0 7px; margin-right:2px; }
+  .pep.playing{ background:rgba(10,124,255,.09); }
+  .pep.playing .t{ color:#0a7cff; }
+  body.dark .pep.playing{ background:rgba(10,124,255,.16); }
+  .dlok{ font-size:11px; color:#34c759; margin-right:2px; }
+  .podsub{ display:flex; align-items:center; gap:12px; padding:9px 10px; border-radius:9px; }
+  .podsub:hover{ background:rgba(0,0,0,.045); }
+  .podsub .mini{ width:52px; height:52px; border-radius:8px; flex:0 0 52px; display:flex; align-items:center;
+    justify-content:center; font-size:22px; font-weight:800; color:rgba(255,255,255,.92);
+    box-shadow:0 3px 9px rgba(0,0,0,.18); }
+  .podsub .m{ flex:1; min-width:0; }
+  .podsub .t{ font-size:12.5px; font-weight:600; color:#1d1d1f; }
+  .podsub .s{ font-size:11px; color:#8a8a8e; margin-top:2px; }
+  .podsub .s2{ font-size:11px; color:#6f6f74; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  body.dark .podsub:hover{ background:rgba(255,255,255,.06); }
+  body.dark .podsub .t{ color:#ececf0; }
+  body.dark .podsub .s2{ color:#a0a0a6; }
+  .podit{ cursor:default; }
+  .podit .nm{ font-size:12.5px; font-weight:600; color:#1d1d1f; margin-top:7px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .podit .au{ font-size:11.5px; color:#8a8a8e; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  body.dark .podit .nm{ color:#eaeaea; }
+  .pep{ display:flex; gap:11px; align-items:center; padding:9px 8px; border-radius:9px; cursor:default; }
+  .pep:hover{ background:rgba(0,0,0,.045); }
+  body.dark .pep:hover{ background:rgba(255,255,255,.07); }
+  .pep .th{ width:44px; height:44px; border-radius:8px; flex:0 0 44px; }
+  .pep .m{ min-width:0; flex:1; }
+  .pep .t{ font-size:13px; font-weight:600; color:#1d1d1f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pep .s{ font-size:11.5px; color:#8a8a8e; margin-top:2px; }
+  body.dark .pep .t{ color:#eaeaea; }
+  .pbar{ display:flex; align-items:center; gap:12px; padding:9px 14px; border-top:.5px solid rgba(0,0,0,.09);
+         background:rgba(246,246,248,.92); }
+  body.dark .pbar{ background:rgba(40,40,44,.94); border-top-color:rgba(255,255,255,.09); }
+  .pbar .pbth{ width:40px; height:40px; border-radius:7px; flex:0 0 40px; }
+  .pbar .pt{ font-size:12.5px; font-weight:600; color:#1d1d1f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pbar .ps{ font-size:11px; color:#8a8a8e; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  body.dark .pbar .pt{ color:#f2f2f4; }
+  .pbtn{ width:29px; height:29px; border-radius:50%; border:none; background:rgba(0,0,0,.06); color:#1d1d1f;
+         display:flex; align-items:center; justify-content:center; cursor:default; flex:0 0 29px; }
+  .pbtn:hover{ background:rgba(0,0,0,.1); }
+  .pbtn.pri{ background:#0a7cff; color:#fff; width:32px; height:32px; flex-basis:32px; }
+  body.dark .pbtn{ background:rgba(255,255,255,.12); color:#fff; }
+  body.dark .pbtn.pri{ background:#0a7cff; }
+  .pseek{ flex:1; height:4px; border-radius:2px; background:rgba(0,0,0,.12); overflow:hidden; cursor:pointer; position:relative; }
+  .pseek:hover{ height:6px; margin:-1px 0; }
+  .pseek i{ display:block; height:100%; background:#0a7cff; width:0; }
+  body.dark .pseek{ background:rgba(255,255,255,.18); }
+
+  /* ---------- TV（深色） ---------- */
+  .tvapp{ background:#0e0e12; color:#f2f2f4; }
+  .tvapp .chiprow{ border-bottom-color:rgba(255,255,255,.09); }
+  .tvapp .chip{ background:rgba(255,255,255,.1); color:#e8e8ec; }
+  .tvapp .chip.on{ background:#fff; color:#000; font-weight:600; }
+  .tvbody{ flex:1; min-height:0; overflow:auto; padding:18px 22px 26px; }
+  .tvsec{ font-size:13px; font-weight:700; color:#f2f2f4; margin:16px 0 10px; }
+  .tvmeta{ font-size:11.5px; color:rgba(255,255,255,.45); margin:-4px 0 12px; }
+  .tvempty{ padding:36px 0; text-align:center; font-size:12.5px; color:rgba(255,255,255,.42); }
+  .tvrow{ display:flex; align-items:center; gap:12px; padding:9px 10px; border-radius:9px; }
+  .tvrow:hover{ background:rgba(255,255,255,.07); }
+  .tvrow .th{ width:46px; height:46px; border-radius:6px; flex:0 0 46px; position:relative; overflow:hidden; }
+  .tvrow .th span{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:19px; font-weight:800; color:rgba(255,255,255,.88); }
+  .tvrow .m{ flex:1; min-width:0; }
+  .tvrow .pbtn{ background:rgba(255,255,255,.16); color:#fff; }
+  .tvrow:hover .pbtn{ background:rgba(255,255,255,.28); }
+  .tvrow .t{ font-size:12.5px; font-weight:600; color:#f0f0f3; }
+  .tvrow .s{ font-size:11px; color:rgba(255,255,255,.46); margin-top:2px; }
+  .tvcont{ display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:9px; margin-bottom:4px; }
+  .tvcont:hover{ background:rgba(255,255,255,.07); }
+  .tvcont .th{ width:96px; height:56px; border-radius:6px; flex:0 0 96px; position:relative; overflow:hidden; }
+  .tvcont .th span{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:800; color:rgba(255,255,255,.86); }
+  .tvcont .m{ flex:1; min-width:0; }
+  .tvcont .t{ font-size:12.5px; font-weight:600; color:#f0f0f3; }
+  .tvcont .s{ font-size:11px; color:rgba(255,255,255,.46); margin-top:2px; }
+  .tvcont .cw{ height:3px; border-radius:2px; background:rgba(255,255,255,.16); margin-top:7px; overflow:hidden; }
+  .tvcont .cw i{ display:block; height:100%; background:#fff; border-radius:2px; }
+  .tvsearch{ display:flex; align-items:center; gap:8px; height:30px; padding:0 10px; border-radius:8px;
+    background:rgba(255,255,255,.1); color:rgba(255,255,255,.5); }
+  .tvsearch input{ flex:1; min-width:0; border:none; outline:none; background:none; font:inherit; font-size:12.5px; color:#fff; }
+  .tvchips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .tvchips b{ font-weight:500; font-size:11.5px; padding:4px 10px; border-radius:11px;
+    background:rgba(255,255,255,.1); color:rgba(255,255,255,.8); cursor:default; }
+  .tvchips b:hover{ background:rgba(255,255,255,.18); }
+  .pogrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:18px 14px; }
+  .po{ cursor:default; }
+  .po .cv{ height:172px; border-radius:9px; position:relative; overflow:hidden; box-shadow:0 6px 16px rgba(0,0,0,.5);
+           transition:transform .18s ease, box-shadow .18s ease; }
+  .po:hover .cv{ transform:translateY(-3px) scale(1.02); box-shadow:0 12px 24px rgba(0,0,0,.6); }
+  .po .cv span{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+                font-size:26px; font-weight:800; color:rgba(255,255,255,.92); letter-spacing:-.03em;
+                text-shadow:0 2px 10px rgba(0,0,0,.4); }
+  .po .nm{ font-size:12.5px; font-weight:600; margin-top:8px; color:#f2f2f4; }
+  .po .sb{ font-size:11px; color:rgba(255,255,255,.5); margin-top:2px; }
+  .tvdark-hero{ border-radius:12px; height:150px; position:relative; overflow:hidden; margin-bottom:18px;
+                display:flex; align-items:flex-end; padding:16px 18px; }
+  .tvdark-hero::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.12)); }
+  .tvdark-hero > div{ position:relative; z-index:1; }
+
+  /* ---------- 图书 ---------- */
+  .bkapp{ background:#fbf9f5; }
+  body.dark .bkapp{ background:#1b1b1e; }
+  .bkapp .src{ background:rgba(0,0,0,.03); }
+  .shelf{ display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:24px 20px; }
+  .bk{ cursor:default; }
+  .bk .cv{ height:170px; border-radius:3px 8px 8px 3px; position:relative; overflow:hidden;
+           box-shadow:0 6px 16px rgba(0,0,0,.24), inset 5px 0 6px -3px rgba(0,0,0,.34); }
+  .bk .cv::before{ content:""; position:absolute; left:11px; top:0; bottom:0; width:1px; background:rgba(255,255,255,.42); }
+  .bk .cv::after{ content:""; position:absolute; right:0; top:0; bottom:0; width:4px;
+    background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.5)); }
+  .bk .cv b{ position:absolute; left:21px; right:15px; top:26px; font-size:15px; line-height:1.34; color:#fff;
+             font-weight:700; letter-spacing:-.02em; text-shadow:0 1px 3px rgba(0,0,0,.28); }
+  .bk .nm{ font-size:12px; font-weight:600; color:#1d1d1f; margin-top:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bk .au{ font-size:11px; color:#8a8a8e; margin-top:1px; }
+  .bk .prg{ margin-top:7px; height:3px; border-radius:2px; background:rgba(0,0,0,.1); overflow:hidden; }
+  .bk .prg i{ display:block; height:100%; background:#0a7cff; border-radius:2px; }
+  .emptybox{ padding:34px 0; text-align:center; font-size:12.5px; color:#9a9a9e; }
+  body.dark .bk .nm{ color:#eaeaea; }
+  body.dark .bk .prg{ background:rgba(255,255,255,.14); }
+  body.dark .emptybox{ color:#8a8a90; }
+  .reader{ flex:1; min-height:0; overflow:auto; background:#f4f1ea; padding:0; }
+  body.dark .reader{ background:#141416; }
+  .reader .page{ max-width:560px; margin:0 auto; background:#fff; padding:48px 52px 60px; min-height:100%;
+                 box-shadow:0 0 22px rgba(0,0,0,.08); }
+  body.dark .reader .page{ background:#1e1e21; color:#dcdcdf; }
+  .reader .page h3{ font-size:20px; font-weight:700; letter-spacing:-.02em; margin-bottom:6px; }
+  .reader .page .ch{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#a0a0a6; margin-bottom:22px; }
+  .reader .page p{ font-size:14.5px; line-height:1.92; color:#33333a; margin-bottom:15px; text-align:justify; }
+  body.dark .reader .page p{ color:#c8c8cd; }
+
+  /* ---------- 股市 ---------- */
+  .stklist{ width:250px; flex:0 0 250px; border-right:.5px solid rgba(0,0,0,.09); overflow:auto; padding:6px 0; }
+  body.dark .stklist{ border-right-color:rgba(255,255,255,.08); }
+  .stkrow{ padding:8px 14px; display:flex; align-items:center; gap:10px; cursor:default; border-bottom:.5px solid rgba(0,0,0,.05); }
+  .stkrow:hover{ background:rgba(0,0,0,.04); }
+  .stkrow.on{ background:rgba(10,124,255,.1); }
+  body.dark .stkrow{ border-bottom-color:rgba(255,255,255,.06); }
+  body.dark .stkrow:hover{ background:rgba(255,255,255,.07); }
+  .stkrow .m{ flex:1; min-width:0; }
+  .stkrow .sy{ font-size:13.5px; font-weight:700; color:#1d1d1f; letter-spacing:-.01em; }
+  .stkrow .cn{ font-size:10.5px; color:#8a8a8e; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  body.dark .stkrow .sy{ color:#f0f0f2; }
+  .stkrow .px{ text-align:right; font-size:12.5px; font-weight:600; color:#1d1d1f; font-variant-numeric:tabular-nums; }
+  body.dark .stkrow .px{ color:#f0f0f2; }
+  .stkrow .pc{ font-size:10.5px; font-weight:600; margin-top:1px; border-radius:4px; padding:0 4px; display:inline-block; }
+  .up{ color:#1a7f37; } .down{ color:#d70015; }
+  .upbg{ background:rgba(26,127,55,.14); color:#1a7f37; }
+  .dnbg{ background:rgba(215,0,21,.14); color:#d70015; }
+  .stkbig{ flex:1; min-width:0; display:flex; flex-direction:column; padding:16px 20px 12px; }
+  .stkbig .nm{ font-size:15px; font-weight:700; color:#1d1d1f; }
+  .stkbig .pn{ font-size:28px; font-weight:600; letter-spacing:-.03em; color:#1d1d1f; font-variant-numeric:tabular-nums; margin-top:2px; }
+  body.dark .stkbig .nm,body.dark .stkbig .pn{ color:#f2f2f4; }
+  .stkchart{ flex:1; min-height:0; margin-top:6px; position:relative; }
+  .stkchart svg{ width:100%; height:100%; display:block; overflow:visible; }
+  .strange{ display:flex; gap:4px; justify-content:center; padding:8px 0 2px; }
+  .strange b{ font-size:11.5px; font-weight:600; color:#8a8a8e; padding:3px 10px; border-radius:6px; cursor:default; }
+  .strange b.on{ background:rgba(0,0,0,.08); color:#1d1d1f; }
+  body.dark .strange b.on{ background:rgba(255,255,255,.14); color:#fff; }
+
+  /* ---------- 新闻 ---------- */
+  .nwgrid{ display:grid; grid-template-columns:1.35fr 1fr; gap:18px 20px; }
+  .nwcard{ display:flex; gap:12px; padding:12px; border-radius:11px; background:#fff; cursor:default;
+           box-shadow:0 1px 3px rgba(0,0,0,.09); }
+  .nwcard:hover{ box-shadow:0 4px 14px rgba(0,0,0,.14); }
+  body.dark .nwcard{ background:#26262a; }
+  .nwcard .th{ width:74px; height:74px; border-radius:8px; flex:0 0 74px; position:relative; overflow:hidden; }
+  .nwcard .th span, .nwart .hero span{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:30px; font-weight:800; color:rgba(255,255,255,.72); text-shadow:0 2px 10px rgba(0,0,0,.25); }
+  .nwart .hero{ height:170px; border-radius:11px; margin-bottom:18px; position:relative; overflow:hidden; }
+  .nwcard .m{ min-width:0; }
+  .nwcard .nsrc{ font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#c0392b; }
+  .nwcard .t{ font-size:13.5px; font-weight:600; color:#1d1d1f; line-height:1.35; margin-top:3px;
+              display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .nwcard .d{ font-size:11px; color:#9a9a9e; margin-top:5px; }
+  body.dark .nwcard .t{ color:#eaeaea; }
+  .nwart{ flex:1; min-height:0; overflow:auto; padding:26px 40px 40px; }
+  .nwart .nsrc{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#c0392b; }
+  .nwart h2{ font-size:24px; font-weight:700; letter-spacing:-.024em; line-height:1.28; margin:8px 0 10px; color:#1d1d1f; }
+  .nwart .meta{ font-size:11.5px; color:#9a9a9e; margin-bottom:18px; }
+  .nwart p{ font-size:14px; line-height:1.86; color:#33333a; margin-bottom:14px; }
+  body.dark .nwart h2,body.dark .nwart p{ color:#e2e2e6; }
+
+  /* ---------- 语音备忘录 ---------- */
+  .vmrow{ display:flex; align-items:center; gap:11px; padding:10px 10px; border-radius:9px; cursor:default; }
+  .vmrow:hover{ background:rgba(0,0,0,.045); }
+  .vmrow.on{ background:rgba(10,124,255,.12); }
+  body.dark .vmrow:hover{ background:rgba(255,255,255,.07); }
+  .vmrow .m{ flex:1; min-width:0; }
+  .vmrow .t{ font-size:13px; font-weight:600; color:#1d1d1f; }
+  .vmrow .s{ font-size:11px; color:#8a8a8e; margin-top:2px; }
+  body.dark .vmrow .t{ color:#eaeaea; }
+  .vmwave{ flex:1; min-height:0; display:flex; align-items:center; justify-content:center; gap:2px; padding:0 22px; cursor:pointer; }
+  .vmwave i{ display:block; width:3px; border-radius:2px; background:#c9cdd4; }
+  body.dark .vmwave i{ background:#494950; }
+  .vmwave i.hot{ background:#ff3b30; }
+  .vmctl{ margin-top:auto; display:flex; align-items:center; justify-content:center; gap:22px; padding:12px 0 22px; }
+
+  /* ---------- 词典 ---------- */
+  .dica{ flex-direction:row; }
+  .dicsearch{ padding:10px 16px; border-bottom:.5px solid rgba(0,0,0,.09); display:flex; align-items:center; gap:8px; }
+  body.dark .dicsearch{ border-bottom-color:rgba(255,255,255,.09); }
+  .dicsearch input{ flex:1; height:26px; border:none; outline:none; background:rgba(0,0,0,.055); border-radius:7px;
+                    padding:0 10px; font-size:13px; color:#1d1d1f; font-family:var(--font); -webkit-user-select:text; user-select:text; }
+  body.dark .dicsearch input{ background:rgba(255,255,255,.1); color:#f2f2f4; }
+  .dicword{ font-size:27px; font-weight:700; letter-spacing:-.03em; color:#1d1d1f; }
+  .dicph{ font-size:13px; color:#8a8a8e; margin-top:3px; font-family:var(--font-mono); }
+  .dicpos{ font-size:11.5px; font-weight:700; color:#8a8a8e; font-style:italic; margin:16px 0 6px; }
+  .dicdef{ font-size:14px; line-height:1.72; color:#2c2c30; padding-left:16px; text-indent:-16px; }
+  .dicex{ font-size:13px; line-height:1.7; color:#6b6b70; font-style:italic; margin-top:8px; padding-left:11px;
+          border-left:2px solid rgba(0,0,0,.1); }
+  body.dark .dicword,body.dark .dicdef{ color:#eaeaea; }
+  body.dark .dicex{ color:#a8a8ae; border-left-color:rgba(255,255,255,.16); }
+
+  /* ---------- 字体册 ---------- */
+  .fbprev{ flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden; }
+  .fbprev .top{ padding:14px 20px 10px; border-bottom:.5px solid rgba(0,0,0,.08); }
+  body.dark .fbprev .top{ border-bottom-color:rgba(255,255,255,.08); }
+  .fbprev .big{ flex:1; min-height:0; overflow:auto; padding:18px 24px; }
+  .fbprev .big p{ color:#1d1d1f; margin:0 0 .72em; }
+  body.dark .fbprev .big p{ color:#f0f0f2; }
+  .fbrow{ display:flex; align-items:center; gap:9px; padding:7px 9px; border-radius:8px; cursor:default; }
+  .fbrow:hover{ background:rgba(0,0,0,.045); }
+  .fbrow.on{ background:rgba(10,124,255,.16); color:#0a7cff; }
+  .fbcnt{ font-size:11px; color:#8a8a8e; padding:2px 8px; border-radius:9px; background:rgba(0,0,0,.055); }
+  body.dark .fbrow:hover{ background:rgba(255,255,255,.07); }
+  body.dark .fbrow{ color:#d8d8dc; }
+  body.dark .fbrow.on{ background:rgba(10,124,255,.30); color:#a8d3ff; }
+  .fbrow span{ font-size:12.5px; }
+
+  /* ---------- 磁盘工具 ---------- */
+  .duinfo{ flex:1; min-height:0; display:flex; flex-direction:column; padding:20px 24px; overflow:auto; }
+  .ducap{ height:20px; border-radius:4px; overflow:hidden; display:flex; background:rgba(0,0,0,.07); margin:12px 0 8px; }
+  .ducap i{ display:block; height:100%; }
+  .duleg{ display:flex; gap:16px; flex-wrap:wrap; font-size:11.5px; color:#6f6f74; }
+  .duleg b{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; }
+  .dukv{ display:grid; grid-template-columns:130px 1fr; gap:9px 12px; font-size:12.5px; margin-top:16px; }
+  .dukv dt{ color:#8a8a8e; }
+  .dukv dd{ color:#1d1d1f; }
+  body.dark .dukv dd{ color:#eaeaea; }
+  .dubtn{ height:27px; padding:0 15px; border-radius:7px; border:.5px solid rgba(0,0,0,.16); background:#fff;
+          font-size:12.5px; font-family:var(--font); color:#1d1d1f; cursor:default; }
+  .dubtn:hover{ background:#f4f4f6; }
+  .dubtn.go{ background:#0a7cff; color:#fff; border-color:transparent; }
+  body.dark .dubtn{ background:#303035; border-color:rgba(255,255,255,.14); color:#eaeaea; }
+  body.dark .dubtn.go{ background:#0a7cff; color:#fff; }
+
+  /* ---------- 脚本编辑器 ---------- */
+  .sebar{ display:flex; align-items:center; gap:8px; padding:7px 11px; border-bottom:.5px solid rgba(0,0,0,.1);
+          background:rgba(0,0,0,.025); }
+  body.dark .sebar{ background:rgba(255,255,255,.04); border-bottom-color:rgba(255,255,255,.08); }
+  .sea{ display:flex; height:100%; min-width:0; }
+  .secode{ flex:1; min-height:0; display:flex; overflow:hidden; background:#fff; }
+  body.dark .secode{ background:#1d1d20; }
+  .seln{ width:38px; flex:0 0 38px; background:rgba(0,0,0,.035); color:#a8a8ae; font-family:var(--font-mono);
+         font-size:12px; line-height:19px; text-align:right; padding:10px 7px 10px 0; overflow:hidden; }
+  body.dark .seln{ background:rgba(255,255,255,.04); }
+  .secode textarea{ flex:1; min-width:0; border:none; outline:none; resize:none; padding:10px 12px;
+                    font-family:var(--font-mono); font-size:12px; line-height:19px; color:#1d1d1f; background:transparent;
+                    white-space:pre; overflow:auto; -webkit-user-select:text; user-select:text; }
+  body.dark .secode textarea{ color:#e6e6ea; }
+  .seout{ height:120px; flex:0 0 120px; border-top:.5px solid rgba(0,0,0,.1); background:rgba(0,0,0,.03);
+          font-family:var(--font-mono); font-size:11.5px; line-height:17px; color:#3a3a40; padding:8px 12px;
+          overflow:auto; white-space:pre-wrap; -webkit-user-select:text; user-select:text; }
+  body.dark .seout{ background:rgba(255,255,255,.04); color:#cfcfd4; border-top-color:rgba(255,255,255,.08); }
+
+  /* ---------- 便签 ---------- */
+  .sta{ display:flex; height:100%; min-width:0; }
+  .sta .sticky{ flex:1; min-width:0; }
+  .sticky{ height:100%; display:flex; flex-direction:column; background:#fff7b0; }
+  body.dark .sticky{ background:#3a3520; }
+  .sticky textarea{ flex:1; border:none; outline:none; resize:none; background:transparent; padding:14px 16px;
+                    font-family:var(--font); font-size:13.5px; line-height:1.66; color:#3f3a1a;
+                    -webkit-user-select:text; user-select:text; }
+  body.dark .sticky textarea{ color:#f0e9c8; }
+  .stickbar{ display:flex; gap:6px; padding:6px 10px; border-top:.5px solid rgba(0,0,0,.07); }
+  .dotc{ width:14px; height:14px; border-radius:50%; cursor:default; border:.5px solid rgba(0,0,0,.12); }
+
+  /* ---------- 系统信息 ---------- */
+  .sya{ display:flex; flex-direction:column; height:100%; min-width:0; }
+  .syhero{ display:flex; align-items:center; gap:20px; padding:16px 24px; border-bottom:.5px solid rgba(0,0,0,.09);
+           background:linear-gradient(180deg,rgba(10,124,255,.07),rgba(10,124,255,0)); }
+  .syhero img{ width:158px; filter:drop-shadow(0 6px 14px rgba(0,0,0,.18)); }
+  .syhero .t1{ font-size:16px; font-weight:700; color:#1d1d1f; letter-spacing:-.01em; }
+  .syhero .t2{ font-size:12px; color:#8a8a8e; margin-top:4px; }
+  .sybody{ flex:1; min-height:0; overflow:auto; padding:16px 24px 24px; }
+  .sykv{ display:grid; grid-template-columns:168px 1fr; font-size:12.5px; gap:0; }
+  .sykv > div{ padding:7px 0; border-bottom:.5px solid rgba(0,0,0,.055); }
+  .sykv > div:nth-child(odd){ color:#8a8a8e; }
+  .sykv > div:nth-child(even){ color:#1d1d1f; }
+  body.dark .sykv > div:nth-child(even){ color:#e8e8ec; }
+  body.dark .sykv > div{ border-bottom-color:rgba(255,255,255,.07); }
+
+  /* ---------- 控制台 ---------- */
+  .csa{ display:flex; height:100%; min-width:0; }
+  .cslog{ flex:1; min-height:0; overflow:auto; font-family:var(--font-mono); font-size:11px; line-height:16px;
+          background:#1c1c1e; color:#c9c9cf; padding:8px 12px; white-space:pre-wrap;
+          -webkit-user-select:text; user-select:text; }
+  .cslog b{ color:#5ac8fa; font-weight:400; }
+  .cslog i{ color:#ffd60a; font-style:normal; }
+  .cslog u{ color:#ff6b63; text-decoration:none; }
+
+  /* ---------- 钥匙串访问 ---------- */
+  .kca{ display:flex; height:100%; min-width:0; }
+  .kcwrap{ flex:1; min-width:0; overflow:auto; }
+  .ktb{ width:100%; border-collapse:collapse; font-size:12px; }
+  .ktb th{ text-align:left; font-weight:600; color:#8a8a8e; font-size:11px; padding:6px 12px;
+           border-bottom:.5px solid rgba(0,0,0,.1); position:sticky; top:0; background:#f7f7f9; }
+  .ktb td{ padding:7px 12px; border-bottom:.5px solid rgba(0,0,0,.05); color:#1d1d1f; }
+  .ktb tr:hover td{ background:rgba(0,0,0,.035); }
+  .ktb tr.on td{ background:rgba(10,124,255,.12); }
+  body.dark .ktb th{ background:#2a2a2e; border-bottom-color:rgba(255,255,255,.1); }
+  body.dark .ktb td{ color:#e6e6ea; border-bottom-color:rgba(255,255,255,.06); }
+  .kctop{ display:flex; align-items:baseline; gap:7px; padding:9px 12px 7px; font-size:11.5px; color:#6f6f74;
+          font-variant-numeric:tabular-nums; position:sticky; top:0; background:#f7f7f9; z-index:2;
+          border-bottom:.5px solid rgba(0,0,0,.06); }
+  .kchint{ color:#a0a0a6; }
+  .kcempty{ padding:26px 0; text-align:center; font-size:12px; color:#9a9a9e; }
+  body.dark .kctop{ background:#242428; color:#a8a8ae; border-bottom-color:rgba(255,255,255,.07); }
+
+  /* ---------- 自动操作 ---------- */
+  .aua{ display:flex; height:100%; min-width:0; }
+  .auflow{ flex:1; min-width:0; overflow:auto; padding:16px 18px; background:rgba(0,0,0,.022); }
+  .austep{ background:#fff; border-radius:8px; border:.5px solid rgba(0,0,0,.13); margin-bottom:8px; padding:9px 12px;
+           font-size:12px; color:#1d1d1f; display:flex; align-items:center; gap:10px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .austep .n{ width:18px; height:18px; border-radius:50%; background:rgba(0,0,0,.07); color:#6f6f74; font-size:10.5px;
+              display:flex; align-items:center; justify-content:center; flex:0 0 18px; }
+  .austep.on{ border-color:#0a7cff; box-shadow:0 0 0 2.5px rgba(10,124,255,.16); }
+  .austep.on .n{ background:#0a7cff; color:#fff; }
+  .austep{ transition:opacity .13s ease, transform .13s ease; }
+  .austep .audel{ width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:9px; color:#8a8a8e; background:rgba(0,0,0,.07); opacity:0; transition:opacity .12s; flex:0 0 15px; }
+  .austep:hover .audel{ opacity:1; }
+  .austep .audel:hover{ background:rgba(255,59,48,.16); color:#d70015; }
+  body.dark .austep{ background:#2a2a2e; color:#eaeaea; border-color:rgba(255,255,255,.12); }
+  body.dark .auflow{ background:rgba(255,255,255,.03); }
+  /* 步骤参数面板（点击步骤卡展开，对应真机 Automator 的「选项 / 结果」） */
+  .auopts{ margin:9px 12px 11px; padding:9px 11px 10px; border-radius:9px;
+    background:rgba(120,120,128,.08); border:.5px solid rgba(0,0,0,.07); }
+  .auopts[hidden]{ display:none; }
+  .auopts .hd{ font-size:12px; font-weight:600; color:#1d1d1f; margin-bottom:7px; display:flex; align-items:center; gap:6px; }
+  .auopts .r{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .auopts .r label{ width:58px; flex:0 0 58px; color:#6e6e73; font-size:11.5px; }
+  .auopts .r input, .auopts .r select{ flex:1; min-width:0; height:22px; border-radius:5px; font-family:inherit;
+    border:.5px solid rgba(0,0,0,.15); background:#fff; color:#1d1d1f; font-size:11.5px; padding:0 6px; outline:none; }
+  .auopts .r input:focus, .auopts .r select:focus{ border-color:#0a7cff; box-shadow:0 0 0 2.5px rgba(10,124,255,.14); }
+  body.dark .auopts{ background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.1); }
+  body.dark .auopts .hd{ color:#eaeaea; }
+  body.dark .auopts .r label{ color:#a0a0a6; }
+  body.dark .auopts .r input, body.dark .auopts .r select{ background:#3a3a3e; color:#eaeaea; border-color:rgba(255,255,255,.16); }
+
+  /* ---------- 时间机器 ---------- */
+  .tmapp{ background:#07070d; color:#e8e8ee; position:relative; overflow:hidden; }
+  .tmstars{ position:absolute; inset:0; opacity:.85; pointer-events:none; }
+  .tmwrap{ position:relative; z-index:1; flex:1; display:flex; min-height:0; }
+  .tmlist{ width:214px; flex:0 0 214px; border-right:.5px solid rgba(255,255,255,.1); overflow:auto; padding:10px 8px; }
+  .tmsnap{ padding:8px 10px; border-radius:8px; font-size:12px; color:rgba(255,255,255,.8); cursor:default; }
+  .tmsnap:hover{ background:rgba(255,255,255,.09); }
+  .tmsnap.on{ background:rgba(10,124,255,.55); color:#fff; }
+  .tmsnap i{ display:block; font-style:normal; font-size:10.5px; color:rgba(255,255,255,.48); margin-top:2px; }
+  .tmmain{ flex:1; display:flex; flex-direction:column; min-width:0; }
+  .tmfiles{ flex:1; min-height:0; overflow:auto; padding:14px 16px; }
+  .tmf{ display:flex; align-items:center; gap:10px; padding:7px 9px; border-radius:7px; font-size:12.5px;
+        color:rgba(255,255,255,.86); cursor:default; }
+  .tmf:hover{ background:rgba(255,255,255,.08); }
+  .tmf.on{ background:rgba(255,255,255,.16); }
+  .tmf img{ width:22px; height:22px; }
+  .tmbar{ display:flex; align-items:center; gap:10px; padding:10px 14px; border-top:.5px solid rgba(255,255,255,.1); }
+  .tmbar input[type=range]{ flex:1; accent-color:#0a7cff; }
+
   body.dark .safside{ background:rgba(255,255,255,.045); border-right-color:rgba(255,255,255,.08); }
   body.dark .safside .sitem{ color:#dcdce0; }
   body.dark .safside .sitem:hover{ background:rgba(255,255,255,.08); }
@@ -1810,25 +2235,50 @@ const ICONS = {
   settings: `<svg viewBox="0 0 128 128"><defs><linearGradient id="st1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d0d4da"/><stop offset="1" stop-color="#9aa0a8"/></linearGradient></defs><rect x="8" y="8" width="112" height="112" rx="26" fill="url(#st1)"/><g fill="#fff"><circle cx="64" cy="64" r="15"/></g><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M64 34v12M64 82v12M34 64h12M82 64h12M43 43l8 8M77 77l8 8M85 43l-8 8M51 77l-8 8"/></g><circle cx="64" cy="64" r="9" fill="#9aa0a8"/></svg>`,
   terminal: `<svg viewBox="0 0 128 128"><rect x="8" y="8" width="112" height="112" rx="26" fill="#1e1e1e"/><rect x="8" y="8" width="112" height="26" rx="26" fill="#2c2c2e"/><circle cx="26" cy="21" r="4" fill="#ff5f57"/><circle cx="42" cy="21" r="4" fill="#febc2e"/><circle cx="58" cy="21" r="4" fill="#28c840"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M28 56l16 14-16 14"/><path d="M58 84h34"/></g></svg>`,
   launchpad: `<svg viewBox="0 0 128 128"><defs><linearGradient id="lp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a44"/><stop offset="1" stop-color="#1c1c22"/></linearGradient></defs><rect x="8" y="8" width="112" height="112" rx="26" fill="url(#lp1)"/><g fill="#fff"><circle cx="44" cy="44" r="4"/><circle cx="64" cy="44" r="4"/><circle cx="84" cy="44" r="4"/><circle cx="44" cy="64" r="4"/><circle cx="64" cy="64" r="4"/><circle cx="84" cy="64" r="4"/><circle cx="44" cy="84" r="4"/><circle cx="64" cy="84" r="4"/><circle cx="84" cy="84" r="4"/></g><path d="M64 84c6 0 11-3 13-8 1 5 5 8 10 8-2-6-2-11 1-16-5 2-9 1-12-2 4-6 4-12 0-18-4 6-8 7-13 6 1 5-1 10-5 14 4 1 8 0 10-3-1 5 1 9 6 11-5 1-9 4-10 9z" fill="#ff5f57"/></svg>`,
-  trash: `<svg viewBox="0 0 128 128">
+  trash: `<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="tg" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#ccd3dd"/><stop offset=".18" stop-color="#f2f6fb"/>
-        <stop offset=".45" stop-color="#e2e8f0"/><stop offset=".75" stop-color="#f0f4fa"/>
-        <stop offset="1" stop-color="#c2cad6"/>
+      <linearGradient id="trBody" x1=".02" y1="0" x2=".98" y2="0">
+        <stop offset="0" stop-color="#b9c5d4"/><stop offset=".08" stop-color="#eaf1f9"/>
+        <stop offset=".22" stop-color="#f7fbff"/><stop offset=".42" stop-color="#dfe8f2"/>
+        <stop offset=".62" stop-color="#eef4fa"/><stop offset=".82" stop-color="#d2dce8"/>
+        <stop offset="1" stop-color="#b2bfd0"/>
       </linearGradient>
-      <linearGradient id="tc" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fdfefe"/><stop offset="1" stop-color="#dde3eb"/>
+      <linearGradient id="trRim" x1="0" y1="0" x2=".2" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eef4fb"/>
+        <stop offset="1" stop-color="#b6c2d2"/>
       </linearGradient>
+      <radialGradient id="trIn" cx=".5" cy=".2" r=".85">
+        <stop offset="0" stop-color="#76828f" stop-opacity=".72"/>
+        <stop offset=".55" stop-color="#9aa7b6" stop-opacity=".5"/>
+        <stop offset="1" stop-color="#d7dfe9" stop-opacity=".38"/>
+      </radialGradient>
+      <linearGradient id="trHi" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".92"/>
+        <stop offset=".55" stop-color="#ffffff" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="trBot" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c6d1df" stop-opacity=".2"/>
+        <stop offset="1" stop-color="#9fadc0" stop-opacity=".55"/>
+      </linearGradient>
+      <filter id="trSh" x="-40%" y="-60%" width="180%" height="220%">
+        <feGaussianBlur stdDeviation="2.4"/>
+      </filter>
     </defs>
-    <path d="M50 32a14 14 0 0128 0" fill="none" stroke="#aeb8c6" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M28 40h72l-7.4 68.6c-.5 4.4-4 7.4-8.4 7.4H43.8c-4.4 0-7.9-3-8.4-7.4z" fill="url(#tg)" stroke="#a3adbc" stroke-width="2.2" stroke-linejoin="round"/>
-    <g stroke="#aab4c3" stroke-width="2.6" opacity=".62" stroke-linecap="round">
-      <path d="M44 48l3.4 58"/><path d="M55 48l1.6 58"/><path d="M66 48v58"/><path d="M77 48l-1.6 58"/><path d="M87 48l-3.4 58"/>
+    <ellipse cx="64" cy="114.5" rx="29" ry="3.4" fill="#5c6879" opacity=".18" filter="url(#trSh)"/>
+    <path d="M25.4 33 L34.6 104.6 A29.4 6.8 0 0 0 93.4 104.6 L102.6 33 Z" fill="url(#trBody)"/>
+    <path d="M34.6 104.6 A29.4 6.8 0 0 0 93.4 104.6 L94.2 99.2 A27.6 5.6 0 0 1 33.8 99.2 Z" fill="url(#trBot)"/>
+    <g stroke="#93a1b3" stroke-opacity=".4" stroke-width="1.2" stroke-linecap="round">
+      <path d="M39.4 38 L40.4 99.6"/><path d="M47.6 37.4 L47.4 102.2"/>
+      <path d="M55.8 37 L55.2 103.6"/><path d="M64 36.8 L64 104.2"/>
+      <path d="M72.2 37 L72.8 103.6"/><path d="M80.4 37.4 L80.6 102.2"/>
+      <path d="M88.6 38 L87.6 99.6"/>
     </g>
-    <ellipse cx="64" cy="40" rx="36" ry="7.6" fill="url(#tc)" stroke="#a3adbc" stroke-width="2.2"/>
-    <ellipse cx="64" cy="40" rx="29" ry="5" fill="#c9d2de" opacity=".45"/>
-    <path d="M36 46c2 26 4 44 5 56" fill="none" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>
+    <path d="M29.6 40 L36.4 98.6 A26 5.8 0 0 0 39 102.4 L36.4 42 Z" fill="url(#trHi)" opacity=".5"/>
+    <ellipse cx="64" cy="33" rx="38.2" ry="9.1" fill="url(#trIn)"/>
+    <ellipse cx="64" cy="33" rx="38.2" ry="9.1" fill="none" stroke="url(#trRim)" stroke-width="3.4"/>
+    <ellipse cx="64" cy="33" rx="35" ry="7.4" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".9"/>
+    <path d="M33 28.6 A38 9 0 0 1 95 28.6" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"/>
   </svg>`,
   calculator: `<svg viewBox="0 0 128 128"><rect x="8" y="8" width="112" height="112" rx="26" fill="#1c1c1e"/><rect x="22" y="22" width="84" height="84" rx="14" fill="#2c2c2e"/><rect x="32" y="30" width="64" height="20" rx="6" fill="#000"/><g fill="#fff"><circle cx="40" cy="68" r="7"/><circle cx="64" cy="68" r="7"/><circle cx="88" cy="68" r="7"/><circle cx="40" cy="92" r="7"/><circle cx="64" cy="92" r="7"/></g><circle cx="88" cy="92" r="7" fill="#ff9f0a"/></svg>`,
   textedit: `<svg viewBox="0 0 128 128"><rect x="8" y="8" width="112" height="112" rx="26" fill="#fff"/><rect x="8" y="8" width="112" height="112" rx="26" fill="none" stroke="rgba(0,0,0,.06)" stroke-width="2"/><rect x="20" y="20" width="88" height="88" rx="8" fill="#f7f7f7"/><g stroke="#d0d0d5" stroke-width="3" stroke-linecap="round"><path d="M34 40h60"/><path d="M34 54h60"/><path d="M34 68h60"/><path d="M34 82h36"/></g></svg>`,
@@ -1836,9 +2286,9 @@ const ICONS = {
 };
 
 /* ===== 矢量图标库（替换 emoji，保证任何环境都是彩色精致图标） ===== */
-const PAPER = `<path d="M16 4h22l14 14v38a4 4 0 01-4 4H16a4 4 0 01-4-4V8a4 4 0 014-4z" fill="#fff" stroke="#d3d7de" stroke-width="1.5"/><path d="M38 4l14 14H40a2 2 0 01-2-2z" fill="#e6eaf0"/>`;
+const PAPER = `<path d="M16 4h22l14 14v38a4 4 0 01-4 4H16a4 4 0 01-4-4V8a4 4 0 014-4z" fill="#fff" stroke="#d2d6dd" stroke-width="1.3"/><path d="M12 43h44v13a4 4 0 01-4 4H16a4 4 0 01-4-4z" fill="#8f9aab" opacity=".08"/><path d="M38 4l14 14H40a2 2 0 01-2-2z" fill="#e9edf3" stroke="#d2d6dd" stroke-width=".9"/>`;
 const FILEIC = {
-  folder: `<svg viewBox="0 0 64 64"><defs><linearGradient id="foldA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc6ff"/><stop offset="1" stop-color="#5aa9f5"/></linearGradient><linearGradient id="foldB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb9ff"/><stop offset="1" stop-color="#3f92e8"/></linearGradient></defs><path d="M6 15a4 4 0 014-4h13.4a4 4 0 013.2 1.6L29.6 17H50a4 4 0 014 4v6H6z" fill="url(#foldA)"/><path d="M6 24h48a4 4 0 014 4v22a5 5 0 01-5 5H11a5 5 0 01-5-5z" fill="url(#foldB)"/><path d="M6 24h48a4 4 0 014 4v1H6z" fill="#fff" opacity=".22"/></svg>`,
+  folder: `<svg viewBox="0 0 64 64"><image href="assets/icons/folder.png" x="0" y="0" width="64" height="64"/></svg>`,
   folderOpen: `<svg viewBox="0 0 64 64"><defs><linearGradient id="foA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc6ff"/><stop offset="1" stop-color="#5aa9f5"/></linearGradient></defs><path d="M6 15a4 4 0 014-4h13.4a4 4 0 013.2 1.6L29.6 17H50a4 4 0 014 4v5H6z" fill="url(#foA)"/><path d="M9 26h48a3 3 0 013 3.6l-4.6 20A5 5 0 0150.5 53H11a5 5 0 01-5-5V31a5 5 0 015-5z" fill="#5aa9f5"/><path d="M9 26h48a3 3 0 013 3.6l-.3 1.4H6l.3-1.4A3 3 0 019 26z" fill="#fff" opacity=".25"/></svg>`,
   zip: `<svg viewBox="0 0 64 64">${PAPER}<rect x="27" y="10" width="10" height="28" rx="1.6" fill="#eef0f4" stroke="#d6d9e0" stroke-width="1"/><g fill="#b3b7c2"><rect x="27" y="12" width="10" height="3.2"/><rect x="27" y="18" width="10" height="3.2"/><rect x="27" y="24" width="10" height="3.2"/><rect x="27" y="30" width="10" height="3.2"/></g><rect x="24" y="37" width="16" height="12" rx="2.6" fill="#8a909c"/><text x="32" y="46" font-size="7.4" font-weight="700" fill="#fff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">ZIP</text></svg>`,
   pdf: `<svg viewBox="0 0 64 64">${PAPER}<rect x="16" y="30" width="32" height="16" rx="3" fill="#e8483f"/><text x="32" y="42" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">PDF</text><g stroke="#c8ccd4" stroke-width="2.6" stroke-linecap="round"><path d="M18 52h28"/><path d="M18 57h18"/></g></svg>`,
@@ -1899,28 +2349,25 @@ function sym(name, size){
    每次渲染使用唯一 id，避免多个实例的渐变/裁剪引用互相冲突 */
 let __calSeq = 0;
 function calIconSVG(){
-  const uid = 'cal' + (++__calSeq);
-  const d = new Date(), mo = d.getMonth()+1, day = d.getDate();
-  const fs = String(day).length>1 ? 47 : 52;
-  return `<svg viewBox="0 0 128 128" class="cal-svg" aria-hidden="true">
-    <defs>
-      <linearGradient id="r-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff665d"/><stop offset=".55" stop-color="#f95047"/><stop offset="1" stop-color="#e6413a"/></linearGradient>
-      <linearGradient id="w-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fbfaf8"/><stop offset="1" stop-color="#eeece9"/></linearGradient>
-      <clipPath id="c-${uid}"><rect x="8" y="8" width="112" height="112" rx="25"/></clipPath>
-    </defs>
-    <g clip-path="url(#c-${uid})">
-      <rect x="8" y="8" width="112" height="112" fill="url(#w-${uid})"/>
-      <rect x="8" y="8" width="112" height="36" fill="url(#r-${uid})"/>
-      <text x="64" y="33.6" text-anchor="middle" font-size="15.5" font-weight="600" fill="#ffffff" letter-spacing=".4" font-family="-apple-system,'PingFang SC',sans-serif">${mo}月</text>
-      <text x="64" y="92" text-anchor="middle" font-size="${fs}" font-weight="300" fill="#2b2b2e" font-family="-apple-system,'Helvetica Neue',Arial,sans-serif">${day}</text>
-    </g>
-    <rect x="8.6" y="8.6" width="110.8" height="110.8" rx="25" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="1.2"/>
+  /* 底图直接使用图标包里的 calendar.png（已擦除固定日期），仅叠加动态月份与日号 */
+  const d = new Date(), day = d.getDate();
+  const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const fs = String(day).length>1 ? 286 : 300;
+  return `<svg viewBox="0 0 512 512" class="cal-svg" aria-hidden="true">
+    <image href="assets/icons/calendar-blank.png" x="0" y="0" width="512" height="512"/>
+    <text x="256" y="130" text-anchor="middle" font-size="86" font-weight="600" fill="#ffffff" letter-spacing="1.6"
+      font-family="-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif">${MON[d.getMonth()]}</text>
+    <text x="256" y="412" text-anchor="middle" font-size="${fs}" font-weight="300" fill="#2c2c2c"
+      font-family="-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif">${day}</text>
   </svg>`;
 }
+/* 图标包中没有对应位图的键：直接使用内置矢量，避免发出无效请求 */
+const SVG_ONLY = { trash: 1 };
 function iconEl(key){
   const wrap = document.createElement('span');
   wrap.className = 'appicon-wrap';
   if(key === 'calendar'){ wrap.innerHTML = calIconSVG(); return wrap; }
+  if(SVG_ONLY[key] && ICONS[key]){ wrap.innerHTML = ICONS[key]; return wrap; }
   const svg = ICONS[APPS[key] ? APPS[key].icon : key] || ICONS[key] || ICONS.finder;
   const img = document.createElement('img');
   img.className = 'appicon';
@@ -1934,6 +2381,7 @@ function iconEl(key){
 /* 字符串版图标（用于 innerHTML 模板）；加载失败由全局 error 委托统一回退 SVG */
 function iconElHTML(key){
   if(key === 'calendar') return `<span class="appicon-wrap">${calIconSVG()}</span>`;
+  if(SVG_ONLY[key] && ICONS[key]) return `<span class="appicon-wrap">${ICONS[key]}</span>`;
   return `<span class="appicon-wrap"><img class="appicon" data-key="${key}" alt="${key}" src="assets/icons/${key}.png"></span>`;
 }
 document.addEventListener('error', e=>{
@@ -1963,9 +2411,25 @@ const APPS = {
   calculator:{name:"计算器",   icon:"calculator",title:"计算器",  body:calcBody },
   textedit: { name:"文本编辑", icon:"textedit", title:"未命名.txt", body:textEditBody },
   preview:  { name:"预览",     icon:"preview",  title:"预览",     body:previewBody },
+  podcasts: { name:"播客",     icon:"podcasts", title:"播客",     body:podcastsBody },
+  tv:       { name:"TV",       icon:"tv",       title:"Apple TV", body:tvBody },
+  books:    { name:"图书",     icon:"books",    title:"图书",     body:booksBody },
+  stocks:   { name:"股市",     icon:"stocks",   title:"股市",     body:stocksBody },
+  news:     { name:"新闻",     icon:"news",     title:"新闻",     body:newsBody },
+  voicememos:{name:"语音备忘录",icon:"voicememos",title:"语音备忘录", body:voicememosBody },
+  dictionary:{name:"词典",     icon:"dictionary",title:"词典",    body:dictionaryBody },
+  fontbook: { name:"字体册",   icon:"fontbook", title:"字体册",   body:fontbookBody },
+  diskutility:{name:"磁盘工具",icon:"diskutility",title:"磁盘工具", body:diskutilityBody },
+  script_editor:{name:"脚本编辑器",icon:"script_editor",title:"未命名脚本", body:scriptEditorBody },
+  stickies: { name:"便签",     icon:"stickies", title:"便签",     body:stickiesBody },
+  timemachine:{name:"时间机器",icon:"timemachine",title:"时间机器", body:timeMachineBody },
+  sysinfo:  { name:"系统信息", icon:"sysinfo",  title:"系统信息", body:sysinfoBody },
+  console:  { name:"控制台",   icon:"console",  title:"控制台",   body:consoleBody },
+  keychain: { name:"钥匙串访问",icon:"keychain", title:"钥匙串访问", body:keychainBody },
+  automator:{ name:"自动操作", icon:"automator",title:"自动操作", body:automatorBody },
 };
 
-const DOCK_APPS = ["finder","launchpad","safari","mail","messages","maps","photos","facetime","calendar","notes","reminders","music","appstore","settings","divider","terminal","calculator","trash"];
+const DOCK_APPS = ["finder","launchpad","safari","mail","messages","maps","photos","facetime","calendar","notes","reminders","music","podcasts","tv","appstore","settings","divider","terminal","calculator","trash"];
 
 /* ===== 启动动画 → 登录界面 ===== */
 const boot = document.getElementById('boot');
@@ -1975,17 +2439,19 @@ setTimeout(()=>{
   showLock();
 }, 760);
 
-/* ===== 真实壁纸自动替换 ===== */
-(function(){
+/* ===== 自定义壁纸（可选）：index.html?wall=1 且 assets/wallpaper.jpg 存在时启用 =====
+   默认不探测该文件，避免控制台出现一条无意义的 404；想换壁纸时把图片命名为
+   wallpaper.jpg 放进 assets/，再用 ?wall=1 打开即可。 */
+if(/[?&]wall=1\b/.test(location.search)){
   const wp = new Image();
   wp.onload = () => {
     const d = document.getElementById('wall');
-    d.style.backgroundImage = `url(assets/wallpaper.jpg)`;
+    d.style.backgroundImage = 'url(assets/wallpaper.jpg)';
     d.style.backgroundSize = 'cover';
     d.style.backgroundPosition = 'center';
   };
   wp.src = 'assets/wallpaper.jpg';
-})();
+}
 
 /* ===== 时钟 ===== */
 const WK = ["周日","周一","周二","周三","周四","周五","周六"];
@@ -2009,7 +2475,7 @@ DOCK_APPS.forEach(key=>{
   item.appendChild(dot); item.appendChild(tip);
   item.addEventListener('click', ()=>{
     if(key==='launchpad'){ toggleLaunchpad(); return; }
-    if(key==='trash') return;
+    if(key==='trash'){ openTrash(); return; }
     openApp(key);
   });
   dock.appendChild(item);
@@ -2071,7 +2537,10 @@ document.addEventListener('mousemove', e=>{
 if(dockAutohide) hideDock();  // 默认隐藏，移到边缘才出现
 
 /* 拼音/英文检索别名（用于启动台与 Spotlight 搜索） */
-const APP_PY={finder:'fj',launchpad:'qdt',safari:'safari llq',mail:'yj youjian',messages:'xx xinxi',maps:'dt ditu',photos:'zp zhaopian',facetime:'facetime',calendar:'rl rili',notes:'bwl biji',reminders:'txss tixing',music:'yy yinyue',appstore:'appstore yingyong',settings:'xtsz shezhi',terminal:'zd zhongduan',calculator:'jsq jisuanqi',preview:'yl yulan',textedit:'wbbj wenben'};
+const APP_PY={finder:'fj',launchpad:'qdt',safari:'safari llq',mail:'yj youjian',messages:'xx xinxi',maps:'dt ditu',photos:'zp zhaopian',facetime:'facetime',calendar:'rl rili',notes:'bwl biji',reminders:'txss tixing',music:'yy yinyue',appstore:'appstore yingyong',settings:'xtsz shezhi',terminal:'zd zhongduan',calculator:'jsq jisuanqi',preview:'yl yulan',textedit:'wbbj wenben',
+  podcasts:'bk botang', tv:'tv dianshi', books:'ts tushu', stocks:'gs gushi', news:'xw xinwen', voicememos:'yybwl luyin',
+  dictionary:'cd cidian', fontbook:'ztc zitice', diskutility:'cpgj cipan', script_editor:'jbjq jiaoben', stickies:'bq bianqian', timemachine:'sjqj shijianjiqi',
+  sysinfo:'xtxx xitongxinxi', console:'kzt kongzhitai', keychain:'yscg yaoshichuan', automator:'zdcz zidongcaozuo'};
 /* ===== 启动台 ===== */
 const lpGrid = document.getElementById('lpGrid');
 const lpSearch = document.getElementById('lpSearch');
@@ -2120,12 +2589,28 @@ const WIN_SIZE = {
   notes:    [880, 560],
   reminders:[820, 540],
   music:    [940, 600],
-  appstore: [940, 620],
+  appstore: [940, 700],
   settings: [700, 500],
   terminal: [660, 420],
   calculator:[218, 372],
   textedit: [780, 560],
   preview:  [820, 600],
+  podcasts: [920, 600],
+  tv:       [940, 620],
+  books:    [880, 600],
+  stocks:   [840, 560],
+  news:     [900, 600],
+  voicememos:[840, 520],
+  dictionary:[740, 560],
+  fontbook: [880, 580],
+  diskutility:[840, 560],
+  script_editor:[840, 560],
+  stickies: [340, 312],
+  timemachine:[900, 600],
+  sysinfo:  [880, 600],
+  console:  [920, 560],
+  keychain: [820, 560],
+  automator:[900, 580],
 };
 let cascade = 0;
 
@@ -2175,10 +2660,15 @@ function openApp(key){
   makeResizable(w);
   w.querySelector('[data-act="close"]').addEventListener('click', e=>{ e.stopPropagation(); closeWin(key); });
   w.querySelector('[data-act="min"]').addEventListener('click', e=>{ e.stopPropagation(); minimizeWin(w); });
-  w.querySelector('[data-act="max"]').addEventListener('click', e=>{ e.stopPropagation(); w.classList.toggle('max'); syncMaxGlyph(w); });
+  w.querySelector('[data-act="max"]').addEventListener('click', e=>{
+    e.stopPropagation();
+    if(key==='calculator'){ toast('计算器窗口不支持全屏，可拖动边角缩放'); return; }
+    w.classList.toggle('max'); syncMaxGlyph(w);
+  });
   /* 双击标题栏 → 最大化 / 还原（macOS 行为） */
   w.querySelector('.winbar').addEventListener('dblclick', e=>{
     if(e.target.closest('.traffic')) return;
+    if(key==='calculator') return;
     w.classList.toggle('max'); syncMaxGlyph(w);
   });
   if(WIRES[key]) WIRES[key](w);
@@ -2201,7 +2691,11 @@ function minimizeWin(w){
     w.style.transition = 'transform .3s cubic-bezier(.4,0,.7,.5), opacity .3s';
     w.style.transform = `translate(${dx}px, ${dy}px) scale(.05)`;
     w.style.opacity = '0';
-    setTimeout(()=>{ w.classList.add('min'); w.style.cssText=''; w.style.opacity=''; }, 300);
+    /* 只清除动画用的内联 transform/opacity，保留 width/height/left/top，恢复时位置尺寸不丢 */
+    setTimeout(()=>{
+      w.classList.add('min');
+      w.style.transform=''; w.style.opacity=''; w.style.transition=''; w.style.transformOrigin='';
+    }, 300);
   } else { w.classList.add('min'); }
 }
 window.minimizeWin = minimizeWin;
@@ -2227,13 +2721,15 @@ function cycleWindow(){
 
 function closeWin(key){
   const w = openWindows[key]; if(!w) return;
+  /* 立即释放占位，避免 170ms 内再点 Dock 被"正在关闭的窗口"挡住而打不开 */
+  delete openWindows[key];
   w.classList.add('closing');
   w.classList.remove('focused');
+  const di=dock.querySelector(`.dock-item[data-app="${key}"]`);
+  if(di) di.classList.remove('open');
   setTimeout(()=>{
-    w.remove(); delete openWindows[key];
-    const di=dock.querySelector(`.dock-item[data-app="${key}"]`);
-    if(di) di.classList.remove('open');
-    const rest = [...document.querySelectorAll('.window:not(.min)')];
+    w.remove();
+    const rest = [...document.querySelectorAll('.window:not(.min):not(.closing)')];
     if(rest.length){
       rest.sort((a,b)=> (+a.style.zIndex||0) - (+b.style.zIndex||0));
       focusWin(rest[rest.length-1]);
@@ -2265,17 +2761,23 @@ function bounceDock(key){
 
 function makeDraggable(win, handle){
   let sx,sy,ox,oy,drag=false;
-  handle.addEventListener('mousedown', e=>{
-    if(e.target.closest('.traffic')) return;
+  /* 用 pointer capture 把移动/抬起事件绑在标题栏自身：
+     窗口被移除时监听器随 DOM 一起回收，不再往 window 上堆常驻监听器 */
+  handle.addEventListener('pointerdown', e=>{
+    if(e.target.closest('.traffic') || e.button!==0) return;
     drag=true; sx=e.clientX; sy=e.clientY; ox=win.offsetLeft; oy=win.offsetTop;
-    win.style.transition='none'; e.preventDefault();
+    win.style.transition='none';
+    try{ handle.setPointerCapture(e.pointerId); }catch(err){}
   });
-  window.addEventListener('mousemove', e=>{
-    if(!drag) return;
+  handle.addEventListener('pointermove', e=>{
+    if(!drag || win.classList.contains('max')) return;
     win.style.left = (ox+(e.clientX-sx))+'px';
     win.style.top  = Math.max(24, oy+(e.clientY-sy))+'px';
   });
-  window.addEventListener('mouseup', ()=> drag=false);
+  const endDrag = ()=>{ drag=false; };
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', endDrag);
+  handle.addEventListener('lostpointercapture', endDrag);
 }
 
 /* ===== 窗口缩放 ===== */
@@ -2287,19 +2789,30 @@ function makeResizable(win){
     win.appendChild(h); attachResize(h, win, d);
   });
 }
+/* 每个应用的最小窗口尺寸：侧栏较宽的（信息 236px、字体册 212px、日历 7 列、
+   词典 176px）如果压到 380px 会把右侧控件裁掉，按真机习惯各自设下限 */
+const MIN_BY_APP = {
+  calculator:[186,300],
+  messages:[620,420],
+  calendar:[640,430],
+  dictionary:[540,380],
+  fontbook:[600,400],
+};
 function attachResize(handle, win, dir){
-  const MINW = win.dataset.app==='calculator' ? 186 : 380;
-  const MINH = win.dataset.app==='calculator' ? 300 : 260;
+  const appKey = win.dataset.app || '';
+  const mm = MIN_BY_APP[appKey] || [380,260];
+  const MINW = mm[0], MINH = mm[1];
   let sx,sy,sw,sh,sl,st,res=false;
-  handle.addEventListener('mousedown', e=>{
-    if(win.classList.contains('max')) return;   // 最大化状态不缩放
-    e.preventDefault();
+  /* 同上：pointer capture 代替 window 级监听，随窗口 DOM 一起释放 */
+  handle.addEventListener('pointerdown', e=>{
+    if(win.classList.contains('max') || e.button!==0) return;   // 最大化状态不缩放
     res=true; sx=e.clientX; sy=e.clientY;
     sw=win.offsetWidth; sh=win.offsetHeight; sl=win.offsetLeft; st=win.offsetTop;
     win.style.transition='none';
     document.body.style.cursor = getComputedStyle(handle).cursor;
+    try{ handle.setPointerCapture(e.pointerId); }catch(err){}
   });
-  window.addEventListener('mousemove', e=>{
+  handle.addEventListener('pointermove', e=>{
     if(!res) return;
     const dx=e.clientX-sx, dy=e.clientY-sy;
     let nl=sl, nt=st, nw=sw, nh=sh;
@@ -2310,7 +2823,10 @@ function attachResize(handle, win, dir){
     win.style.width=nw+'px'; win.style.height=nh+'px';
     win.style.left=nl+'px'; win.style.top=Math.max(24,nt)+'px';
   });
-  window.addEventListener('mouseup', ()=>{ if(res){ res=false; document.body.style.cursor=''; }});
+  const endRes = ()=>{ if(res){ res=false; document.body.style.cursor=''; } };
+  handle.addEventListener('pointerup', endRes);
+  handle.addEventListener('pointercancel', endRes);
+  handle.addEventListener('lostpointercapture', endRes);
 }
 
 /* ===== 菜单栏：真实可用的下拉菜单 ===== */
@@ -2435,7 +2951,10 @@ function runMenuAct(act){
     case 'closeAll': Object.keys(openWindows).forEach(k=>closeWin(k)); break;
     case 'about': openAbout(); break;
     case 'minWin': if(w) minimizeWin(w); break;
-    case 'maxWin': if(w){ w.classList.toggle('max'); syncMaxGlyph(w); } break;
+    case 'maxWin': if(w){
+        if(w.dataset.app==='calculator'){ toast('计算器窗口不支持全屏'); break; }
+        w.classList.toggle('max'); syncMaxGlyph(w);
+      } break;
     case 'zoomWin': if(w) zoomWin(w); break;
     case 'frontAll': document.querySelectorAll('.window.min').forEach(x=>{ x.classList.remove('min'); }); break;
     case 'cycleWin': cycleWindow(); break;
@@ -2599,7 +3118,7 @@ function renderSpotlight(q){
   if(!query) spItems = spItems.slice(0,6);
   spSel = 0;
   if(!spItems.length){
-    spResults.innerHTML = `<div class="sp-row" style="color:#8a8a8e;justify-content:center;padding:14px 0">未找到「${q}」</div>`;
+    spResults.innerHTML = `<div class="sp-row" style="color:#8a8a8e;justify-content:center;padding:14px 0">未找到「${escHTML(q)}」</div>`;
     return;
   }
   spResults.innerHTML = (query?'<div class="sp-sec">应用程序</div>':'<div class="sp-sec">常用应用</div>') + spItems.map((it,i)=>
@@ -2635,7 +3154,7 @@ document.getElementById('searchIc').addEventListener('click', e=>{ e.stopPropaga
 
 /* ===== 控制中心 ===== */
 const ccpanel = document.getElementById('ccpanel');
-const CC = { wifi:true, bt:true, airdrop:false, focus:false, bright:82, volume:64 };
+const CC = { wifi:true, bt:true, airdrop:false, focus:false, stage:false, bright:82, volume:64 };
 function renderCC(){
   const btn=(on,path)=>`<div class="cc-ic${on?' on':''}"><svg viewBox="0 0 24 24">${path}</svg></div>`;
   ccpanel.innerHTML = `
@@ -2647,7 +3166,7 @@ function renderCC(){
       </div>
       <div class="cc-card">
         <div class="cc-row" data-cc="focus">${btn(CC.focus,'<path d="M12 3a9 9 0 109 9 7 7 0 01-9-9z" stroke="#fff" stroke-width="1.8" fill="none" stroke-linejoin="round"/>')}<div class="cc-lb"><b>专注模式</b><span>${CC.focus?'已开启':'已关闭'}</span></div></div>
-        <div class="cc-row" data-cc="stage">${btn(false,'<rect x="3.5" y="5" width="12" height="9" rx="1.6" stroke="#fff" stroke-width="1.7" fill="none"/><rect x="8.5" y="9" width="12" height="9" rx="1.6" stroke="#fff" stroke-width="1.7" fill="none"/>')}<div class="cc-lb"><b>台前调度</b><span>已关闭</span></div></div>
+        <div class="cc-row" data-cc="stage">${btn(CC.stage,'<rect x="3.5" y="5" width="12" height="9" rx="1.6" stroke="#fff" stroke-width="1.7" fill="none"/><rect x="8.5" y="9" width="12" height="9" rx="1.6" stroke="#fff" stroke-width="1.7" fill="none"/>')}<div class="cc-lb"><b>台前调度</b><span>${CC.stage?'已开启':'已关闭'}</span></div></div>
         <div class="cc-row" data-cc="dark">${btn(document.body.classList.contains('dark'),'<path d="M12 3a9 9 0 109 9 7 7 0 01-9-9z" stroke="#fff" stroke-width="1.8" fill="none"/>')}<div class="cc-lb"><b>深色模式</b><span>${document.body.classList.contains('dark')?'开启':'关闭'}</span></div></div>
       </div>
       <div class="cc-card wide">
@@ -2671,7 +3190,7 @@ ccpanel.addEventListener('click', e=>{
   if(t){
     const k = t.dataset.cc;
     if(k==='dark'){ toggleDark(); renderCC(); return; }
-    if(k==='stage') return;
+    if(k==='stage'){ CC.stage=!CC.stage; renderCC(); toast(CC.stage?'台前调度已开启':'台前调度已关闭'); return; }
     CC[k] = !CC[k];
     if(k==='wifi') document.getElementById('wifiIc').style.opacity = CC.wifi ? '1' : '.45';
     renderCC();
@@ -2783,6 +3302,42 @@ document.addEventListener('mousedown', e=>{
   if(ccpanel.classList.contains('show') && !e.target.closest('#ccpanel') && !e.target.closest('#ccIc')){ ccpanel.classList.remove('show'); showPanel('cc', false); }
 });
 
+/* 菜单栏右侧：蓝牙 / 电池 / Wi‑Fi 的状态菜单（原本点了没反应） */
+(function menubarStatusMenus(){
+  const attach = (id, build)=>{
+    const ic = document.getElementById(id);
+    if(!ic) return;
+    ic.style.cursor = 'default';
+    ic.addEventListener('click', e=>{
+      e.stopPropagation(); closeMenus();
+      const r = ic.getBoundingClientRect();
+      showCtx(r.right - 212, r.bottom + 6, build(ic));
+    });
+  };
+  attach('btIc', ic=>[
+    { hd:'蓝牙' },
+    { lb:'蓝牙：已打开', ck: ic.style.opacity !== '0.45', act:()=>{ ic.style.opacity=''; toast('蓝牙已打开'); } },
+    { lb:'关闭蓝牙', act:()=>{ ic.style.opacity='.45'; toast('蓝牙已关闭'); } },
+    '-',
+    { lb:'蓝牙偏好设置…', act:()=> openApp('settings') },
+  ]);
+  attach('battIc', ()=>[
+    { hd:'电池' },
+    { lb:'电池：100%', act:()=> toast('电池电量 100%') },
+    { lb:'正在使用交流电源', dis:true },
+    '-',
+    { lb:'电池偏好设置…', act:()=> openApp('settings') },
+  ]);
+  attach('wifiIc', ic=>[
+    { hd:'Wi‑Fi' },
+    { lb:'Wi‑Fi：已连接', ck: ic.style.opacity !== '0.45', act:()=>{ ic.style.opacity=''; toast('Wi‑Fi 已连接'); } },
+    { lb:'家庭网络', ck: ic.style.opacity !== '0.45', act:()=>{ toast('已连接到「家庭网络」'); } },
+    { lb:'关闭 Wi‑Fi', act:()=>{ ic.style.opacity='.45'; toast('Wi‑Fi 已关闭'); } },
+    '-',
+    { lb:'网络偏好设置…', act:()=> openApp('settings') },
+  ]);
+})();
+
 /* 深色模式统一入口 */
 function toggleDark(){
   document.body.classList.toggle('dark');
@@ -2830,6 +3385,8 @@ function hideLock(){
     if(lgTimer){ clearInterval(lgTimer); lgTimer = null; }
     const inp = document.getElementById('lgInput'); if(inp) inp.blur();
     const a = document.getElementById('activeApp'); if(a) a.textContent = '访达';
+    /* 像真机一样：解锁后才出现访达窗口，锁屏背后不会有窗口叠影 */
+    if(!Object.keys(openWindows).length) openApp('finder');
   }, 430);
 }
 function submitLogin(){
@@ -2898,53 +3455,22 @@ document.addEventListener('keydown', e=>{
 });
 
 /* ===== 关于本机 ===== */
-/* 关于本机里的 Mac 设备插画（纯 SVG，离线可用） */
-function aboutDeviceSVG(){
-  return `<svg viewBox="0 0 214 122" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="abtBezel" x1="0" y1="0" x2=".3" y2="1">
-        <stop offset="0" stop-color="#6d6d74"/><stop offset=".55" stop-color="#3c3c42"/><stop offset="1" stop-color="#232327"/>
-      </linearGradient>
-      <linearGradient id="abtWall" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#7a3ff0"/><stop offset=".42" stop-color="#c64fa8"/>
-        <stop offset=".72" stop-color="#f2705a"/><stop offset="1" stop-color="#ffb45c"/>
-      </linearGradient>
-      <linearGradient id="abtBase" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#e9e9ee"/><stop offset=".35" stop-color="#cfcfd6"/><stop offset="1" stop-color="#a9a9b1"/>
-      </linearGradient>
-      <linearGradient id="abtGloss" x1=".2" y1="0" x2=".35" y2="1">
-        <stop offset="0" stop-color="#fff" stop-opacity=".2"/>
-        <stop offset=".32" stop-color="#fff" stop-opacity=".03"/>
-        <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <ellipse cx="107" cy="108" rx="74" ry="3.2" fill="#000" opacity=".13"/>
-    <rect x="42" y="2" width="130" height="92" rx="6.5" fill="url(#abtBezel)"/>
-    <rect x="45.5" y="5.5" width="123" height="84" rx="3.6" fill="url(#abtWall)"/>
-    <rect x="45.5" y="5.5" width="123" height="6.4" fill="#fff" opacity=".16"/>
-    <rect x="90" y="79.8" width="34" height="4.8" rx="2" fill="#fff" opacity=".2"/>
-    <rect x="45.5" y="5.5" width="123" height="84" rx="3.6" fill="url(#abtGloss)"/>
-    <circle cx="107" cy="4" r="1.05" fill="#0c0c0e"/>
-    <path d="M33 92.4h148l-5.4 9.8a5.4 5.4 0 0 1-4.8 3.1H43.2a5.4 5.4 0 0 1-4.8-3.1Z" fill="url(#abtBase)"/>
-    <path d="M33 92.4h148l-.8 1.6H33.8Z" fill="#f4f4f7" opacity=".9"/>
-    <rect x="89" y="92.8" width="36" height="3.2" rx="1.6" fill="#8d8d95" opacity=".5"/>
-  </svg>`;
-}
 function aboutBody(){
   return `<div class="aboutpane">
-    <div class="dev">${aboutDeviceSVG()}</div>
+    <div class="dev"><img src="assets/macbook.png" alt="MacBook Pro" draggable="false"></div>
     <h2>macOS Sonoma</h2>
     <div class="ver">版本 14.5（Web 模拟版）</div>
     <div class="specs">
       <span class="k">芯片</span><span class="v">Apple M3 Pro</span>
-      <span class="k">内存</span><span class="v">18 GB</span>
-      <span class="k">序列号</span><span class="v">C02XX1XXJGH7</span>
+      <span class="k">内存</span><span class="v">36 GB</span>
+      <span class="k">序列号</span><span class="v">C02XK2L8MD6M</span>
       <span class="k extra">启动磁盘</span><span class="v extra">Macintosh HD</span>
       <span class="k extra">显示器</span><span class="v extra">14.2 英寸 Liquid Retina XDR</span>
       <span class="k extra">存储</span><span class="v extra">512 GB SSD</span>
       <span class="k extra">图形卡</span><span class="v extra">18 核 GPU</span>
     </div>
     <button class="moreinfo" type="button">更多信息…</button>
+    <button class="syslink" type="button">系统信息…</button>
     <div class="note">本页面为网页演示，非真实操作系统。</div>
   </div>`;
 }
@@ -2977,6 +3503,8 @@ function openAbout(){
     const on = pane.classList.toggle('expanded');
     more.textContent = on ? '收起' : '更多信息…';
   });
+  const sl=w.querySelector('.syslink');
+  if(sl) sl.addEventListener('click', ()=>{ closeWin('about'); openApp('sysinfo'); });
 }
 
 /* ===== 应用内容 ===== */
@@ -2986,7 +3514,7 @@ function placeholder(emoji, title, sub, note){
 /* ===== 访达数据 ===== */
 function finderHTML(folder, view, q){
   const items=(FS_DATA[folder]||FS_DATA['桌面']).filter(f=> !q || f[1].toLowerCase().indexOf(q.toLowerCase())>=0);
-  if(!items.length) return `<div style="padding:48px 24px;text-align:center;color:#9a9a9e;font-size:13px">没有找到匹配的项目</div>`;
+  if(!items.length) return `<div style="padding:48px 24px;text-align:center;color:#9a9a9e;font-size:13px">${q?'没有找到匹配的项目':(folder==='废纸篓'?'废纸篓是空的':'这个文件夹是空的')}</div>`;
   if(view==='list'){
     return `<div class="fh"><span>名称</span><span>修改日期</span><span style="text-align:right">种类</span></div>` +
       items.map((f,i)=>`<div class="fr" data-name="${f[1]}" data-kind="${f[0]}"><span class="nm">${FILEIC[f[0]]||FILEIC.text}<span>${f[1]}</span></span>
@@ -3013,6 +3541,7 @@ const FS_DATA = {
   '应用程序':[['app','Safari.app'],['app','邮件.app'],['app','信息.app'],['app','日历.app'],
               ['app','照片.app'],['app','音乐.app'],['app','备忘录.app'],['app','计算器.app']],
   '影片':[['movie','旅行记录.mov'],['movie','演示视频.mov']],
+  '废纸篓':[['image','旧截图 2026-05-12.png'],['text','废弃草稿.txt'],['pdf','旧合同.pdf']],
   '资源库':[['folder','Fonts'],['folder','Preferences'],['folder','Logs']],
   '系统':[['folder','Library'],['folder','Applications']],
   '用户':[['folder','个人']],
@@ -3025,6 +3554,7 @@ function finderBody(){
     <h4>位置</h4>
     <div class="it" data-folder="Macintosh HD"><span class="ic">${sym('disk',15)}</span><span>Macintosh HD</span></div>
     <div class="it" data-folder="个人"><span class="ic">${sym('home',15)}</span><span>个人</span></div>
+    <div class="it" data-folder="废纸篓"><span class="ic">${sym('trash',15)}</span><span>废纸篓</span></div>
   </div>`;
   return `<div class="app">
     <div class="apptb">
@@ -3080,12 +3610,24 @@ const SAFARI_PAGES={
  'https://www.apple.com.cn': '',
  'https://example.com': `<div style="padding:36px 40px"><h1 style="font-size:26px;margin-bottom:14px">Example Domain</h1><p style="font-size:14px;line-height:1.75;color:#444;max-width:620px">This domain is for use in illustrative examples in documents. You may use this domain in literature without prior coordination or asking for permission.</p><p style="margin-top:16px"><a style="color:#0a7cff;font-size:14px">More information…</a></p></div>`,
  'https://news.ycombinator.com': `<div style="padding:26px 34px"><div style="display:flex;align-items:center;gap:10px;border-bottom:2px solid #ff6600;padding-bottom:10px;margin-bottom:6px"><span style="width:22px;height:22px;background:#ff6600;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px">Y</span><b style="font-size:16px">Hacker News</b><span style="font-size:12px;color:#828282">new | past | comments | ask | show | jobs</span></div><div style="font-size:13.5px;line-height:2.2;color:#333"><div><span style="color:#828282">1.</span> Show HN: 我用 HTML 写了一个 macOS 桌面 <span style="color:#828282;font-size:11.5px">(anan666.site) · 128 points · 46 comments</span></div><div><span style="color:#828282">2.</span> Apple 发布新一代芯片 <span style="color:#828282;font-size:11.5px">(apple.com) · 312 points</span></div><div><span style="color:#828282">3.</span> 为什么窗口缩放这么难做 <span style="color:#828282;font-size:11.5px">(example.com) · 87 points</span></div><div><span style="color:#828282">4.</span> 纯 CSS 也能很 macOS <span style="color:#828282;font-size:11.5px">(example.com) · 64 points</span></div><div><span style="color:#828282">5.</span> 一个下午重写 Dock 放大算法 <span style="color:#828282;font-size:11.5px">(example.com) · 51 points</span></div></div></div>`,
+ 'https://github.com': `<div><div style="background:#24292f;color:#fff;padding:11px 26px;display:flex;align-items:center;gap:10px;font-size:13px"><b style="font-size:15px">GitHub</b><span style="opacity:.6">/</span><span style="opacity:.85">anan666</span><span style="opacity:.6">/</span><b>mac-desktop</b><span style="margin-left:auto;font-size:11.5px;background:#2f363d;padding:3px 9px;border-radius:6px">Public</span></div><div style="padding:22px 26px;color:#24292f"><h1 style="font-size:19px;font-weight:600;margin:0 0 6px">anan666 / mac-desktop</h1><p style="font-size:13px;color:#57606a;line-height:1.6;margin:0 0 14px">一个用纯 HTML / CSS / JS 写的网页版 macOS 桌面，含 30+ 个可交互应用。</p><div style="display:flex;gap:16px;font-size:12.5px;color:#57606a;border-bottom:1px solid #d0d7de;padding-bottom:10px;margin-bottom:14px"><span>★ 1.2k</span><span>⑂ 186</span><span>● JavaScript 92.4%</span></div><div style="display:flex;align-items:center;gap:9px;font-size:13px;padding:8px 0;border-bottom:1px solid #eaeef2"><span style="color:#0969da">index.html</span><span style="margin-left:auto;color:#57606a;font-size:12px">472 KB</span></div><div style="display:flex;align-items:center;gap:9px;font-size:13px;padding:8px 0;border-bottom:1px solid #eaeef2"><span style="color:#0969da">README.md</span><span style="margin-left:auto;color:#57606a;font-size:12px">26 KB</span></div><div style="display:flex;align-items:center;gap:9px;font-size:13px;padding:8px 0;border-bottom:1px solid #eaeef2"><span style="color:#0969da">assets/</span><span style="margin-left:auto;color:#57606a;font-size:12px">图标与壁纸</span></div><div style="margin-top:16px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;font-size:12.5px;line-height:1.8;color:#24292f"><b>README.md</b><br><span style="color:#57606a"># 网页版 macOS<br>双击 index.html 即可运行，无需构建。</span></div></div></div>`,
+ 'https://www.google.com': `<div style="padding-top:70px;text-align:center"><div style="font-size:44px;font-weight:500;letter-spacing:-2px;font-family:Arial,sans-serif"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div><div style="margin:22px auto 0;width:min(520px,80%);border:1px solid #dfe1e5;border-radius:24px;padding:11px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 6px rgba(32,33,36,.1)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#9aa0a6" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><span style="font-size:14px;color:#202124;text-align:left">网页版 macOS 怎么实现</span></div><div style="margin-top:18px;font-size:13px"><span style="background:#f8f9fa;border:1px solid #f1f3f4;border-radius:5px;padding:7px 14px;margin:0 4px;color:#3c4043">macOS 网页模拟</span><span style="background:#f8f9fa;border:1px solid #f1f3f4;border-radius:5px;padding:7px 14px;margin:0 4px;color:#3c4043">纯 CSS 桌面</span></div><div style="text-align:left;max-width:600px;margin:34px auto 0;padding:0 20px"><div style="font-size:12.5px;color:#70757a;margin-bottom:14px">约 1,240,000 条结果（0.38 秒）</div><div style="margin-bottom:20px"><div style="font-size:12px;color:#202124">anan666.site</div><div style="font-size:17px;color:#1a0dab;margin:2px 0 3px">网页版 macOS 桌面 · 作品展示</div><div style="font-size:13px;color:#4d5156;line-height:1.6">用原生 HTML/CSS/JS 还原 Sonoma 桌面：程序坞透镜放大、窗口拖拽缩放、30+ 应用可交互。</div></div><div><div style="font-size:12px;color:#202124">github.com › anan666</div><div style="font-size:17px;color:#1a0dab;margin:2px 0 3px">mac-desktop: 纯前端实现的 macOS</div><div style="font-size:13px;color:#4d5156;line-height:1.6">单文件 index.html，无依赖、无构建，开箱即用。</div></div></div></div>`,
+ 'https://www.zhihu.com': `<div><div style="border-bottom:1px solid #ebebeb;padding:0 26px;display:flex;align-items:center;height:50px;gap:22px"><b style="color:#0084ff;font-size:20px">知乎</b><span style="font-size:13.5px;color:#444">首页</span><span style="font-size:13.5px;color:#444">发现</span><span style="font-size:13.5px;color:#444">关注</span><span style="margin-left:auto;font-size:12.5px;color:#8590a6">搜索</span></div><div style="padding:24px 30px;max-width:680px"><h1 style="font-size:21px;font-weight:600;color:#121212;line-height:1.5;margin:0 0 10px">用 HTML 做一个网页版 macOS 桌面，难点在哪里？</h1><div style="font-size:12.5px;color:#8590a6;margin-bottom:18px">1,286 个回答 · 8,432 人关注</div><div style="font-size:13px;color:#444;line-height:1.9"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="width:24px;height:24px;border-radius:50%;background:#0084ff;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center">林</span><b style="font-size:13px">林深</b><span style="color:#8590a6;font-size:12px">· 1,024 赞同</span></div><p style="margin:0 0 10px">难点不在视觉，而在「状态」。窗口层级、最小化动画、多应用并存时的焦点归属，这些都是状态机问题。CSS 只能把样子做像，交互得靠一套统一的窗口管理器。</p><p style="margin:0 0 10px">其次是细节：程序坞放大不能用简单的 scale，否则图标会互相压住，要按距离重排每个人的位置。</p><p style="margin:0;color:#8590a6;font-size:12.5px">编辑于 2026-06-12 · 著作权归作者所有</p></div></div></div>`,
+ 'https://www.bilibili.com': `<div><div style="background:#fff;border-bottom:1px solid #e5e9ef;padding:0 24px;height:48px;display:flex;align-items:center;gap:18px"><b style="color:#00a1d6;font-size:18px">哔哩哔哩</b><span style="font-size:13px;color:#505050">首页</span><span style="font-size:13px;color:#505050">番剧</span><span style="font-size:13px;color:#505050">直播</span><span style="margin-left:auto;background:#f1f2f3;border-radius:14px;padding:5px 14px;font-size:12px;color:#999">搜索</span></div><div style="padding:18px 24px;display:flex;gap:20px"><div style="flex:1;min-width:0"><div style="height:250px;border-radius:8px;background:linear-gradient(135deg,#1b2a4a,#3d5a80 55%,#98c1d9);display:flex;align-items:center;justify-content:center"><div style="width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px"></div></div></div><div style="font-size:16px;font-weight:600;color:#18191c;margin:12px 0 6px">【4K】我用 HTML 重写了 macOS 桌面</div><div style="font-size:12.5px;color:#9499a0">UP主：林深 · 12.4万播放 · 3,682 弹幕 · 昨天</div><div style="margin-top:14px;display:flex;gap:8px"><span style="background:#00aeec;color:#fff;font-size:12.5px;padding:7px 18px;border-radius:6px">关注 128</span><span style="background:#f1f2f3;color:#18191c;font-size:12.5px;padding:7px 18px;border-radius:6px">点赞 2.6万</span><span style="background:#f1f2f3;color:#18191c;font-size:12.5px;padding:7px 18px;border-radius:6px">投币 8,412</span></div></div><div style="width:230px;flex:0 0 230px"><div style="font-size:13px;font-weight:600;color:#18191c;margin-bottom:10px">相关推荐</div><div style="display:flex;gap:8px;margin-bottom:12px"><div style="width:96px;height:58px;border-radius:4px;background:linear-gradient(135deg,#ff9a9e,#fad0c4);flex:0 0 96px"></div><div style="font-size:11.5px;color:#18191c;line-height:1.45">纯 CSS 做一个会动的程序坞</div></div><div style="display:flex;gap:8px;margin-bottom:12px"><div style="width:96px;height:58px;border-radius:4px;background:linear-gradient(135deg,#a1c4fd,#c2e9fb);flex:0 0 96px"></div><div style="font-size:11.5px;color:#18191c;line-height:1.45">窗口拖拽缩放的 8 个坑</div></div><div style="display:flex;gap:8px"><div style="width:96px;height:58px;border-radius:4px;background:linear-gradient(135deg,#d4fc79,#96e6a1);flex:0 0 96px"></div><div style="font-size:11.5px;color:#18191c;line-height:1.45">深色模式适配清单</div></div></div></div></div>`,
+ 'https://zh.wikipedia.org': `<div style="padding:22px 30px;max-width:760px;color:#202122"><div style="font-family:Georgia,serif;font-size:26px;border-bottom:1px solid #a2a9b1;padding-bottom:8px;margin-bottom:14px">macOS</div><div style="font-size:13px;line-height:1.85"><b>macOS</b> 是苹果公司为 Mac 系列电脑开发的图形界面操作系统，前身为 Mac OS X。其界面以 Dock、菜单栏与窗口交通灯按钮为标志性特征。<div style="border:1px solid #a2a9b1;background:#f8f9fa;padding:10px 14px;margin:14px 0;font-size:12.5px;line-height:1.8"><b>开发者</b>　Apple Inc.<br><b>首次发布</b>　2001 年 3 月 24 日<br><b>最新版本</b>　macOS 14 Sonoma<br><b>内核类型</b>　混合内核（XNU）</div><div style="font-size:16px;font-family:Georgia,serif;border-bottom:1px solid #a2a9b1;padding-bottom:4px;margin:18px 0 8px">界面</div>桌面由壁纸、菜单栏、Dock 与桌面图标组成。窗口左上角的红黄绿三个按钮分别对应关闭、最小化与全屏。自 OS X Yosemite 起全面采用扁平化与毛玻璃（Vibrancy）设计。</div><div style="margin-top:18px;font-size:11.5px;color:#72777d;border-top:1px solid #eaecf0;padding-top:10px">本页面内容来自维基百科，仅用于界面演示。</div></div>`,
+ 'https://www.xiaohongshu.com': `<div style="background:#fff"><div style="display:flex;align-items:center;gap:16px;padding:0 20px;height:52px;border-bottom:1px solid #f0f0f0"><b style="color:#ff2442;font-size:17px">小红书</b><span style="font-size:13px;color:#333">发现</span><span style="font-size:13px;color:#999">关注</span><span style="font-size:13px;color:#999">附近</span><span style="margin-left:auto;background:#f5f5f5;border-radius:15px;padding:5px 14px;font-size:12px;color:#999">搜索</span></div><div style="padding:14px 18px;column-count:3;column-gap:12px"><div style="break-inside:avoid;margin-bottom:12px"><div style="height:150px;border-radius:8px;background:linear-gradient(160deg,#ffd6e0,#ff9eb5)"></div><div style="font-size:12px;color:#333;line-height:1.5;margin-top:6px">桌面改造｜把 Mac 装进浏览器里</div><div style="font-size:11px;color:#999;margin-top:3px">林深 · 2.3万赞</div></div><div style="break-inside:avoid;margin-bottom:12px"><div style="height:110px;border-radius:8px;background:linear-gradient(160deg,#d0f0ff,#8fd3ff)"></div><div style="font-size:12px;color:#333;line-height:1.5;margin-top:6px">程序坞放大效果怎么做</div><div style="font-size:11px;color:#999;margin-top:3px">前端小课 · 8,921赞</div></div><div style="break-inside:avoid;margin-bottom:12px"><div style="height:132px;border-radius:8px;background:linear-gradient(160deg,#e8ffe0,#a8e6a1)"></div><div style="font-size:12px;color:#333;line-height:1.5;margin-top:6px">深色模式配色公式</div><div style="font-size:11px;color:#999;margin-top:3px">设计日记 · 5,204赞</div></div><div style="break-inside:avoid;margin-bottom:12px"><div style="height:96px;border-radius:8px;background:linear-gradient(160deg,#fff3d6,#ffd98a)"></div><div style="font-size:12px;color:#333;line-height:1.5;margin-top:6px">一个人的桌面美学</div><div style="font-size:11px;color:#999;margin-top:3px">阿茶 · 1.1万赞</div></div></div></div>`,
+};
+/* 起始页「个人收藏」对应的地址，点按即可真正打开 */
+const SAFARI_FAV_URL={
+ 'Apple':'https://www.apple.com.cn','Google':'https://www.google.com','GitHub':'https://github.com',
+ '知乎':'https://www.zhihu.com','哔哩哔哩':'https://www.bilibili.com','维基百科':'https://zh.wikipedia.org',
+ 'Hacker News':'https://news.ycombinator.com','小红书':'https://www.xiaohongshu.com'
 };
 function safariRender(url){
   const key=(url||'').replace(/\/+$/,'');
   if(SAFARI_PAGES[key] === '') return safariStartPage();
   if(SAFARI_PAGES[key]) return SAFARI_PAGES[key];
-  return `<div style="text-align:center;padding:70px 24px;color:#666"><div style="width:54px;height:54px;margin:0 auto;opacity:.5">${SYM.screen}</div><h1 style="font-size:20px;margin:14px 0 8px">无法访问此网站</h1><p style="font-size:13px;line-height:1.7">找不到 <b>${url||'(空)'}</b> 的网页。<br>请检查网址是否正确。</p><p style="font-size:12px;color:#999;margin-top:18px">可试试：apple.com.cn · example.com · news.ycombinator.com</p></div>`;
+  return `<div style="text-align:center;padding:70px 24px;color:#666"><div style="width:54px;height:54px;margin:0 auto;opacity:.5">${SYM.screen}</div><h1 style="font-size:20px;margin:14px 0 8px">无法访问此网站</h1><p style="font-size:13px;line-height:1.7">找不到 <b>${escHTML(url||'(空)')}</b> 的网页。<br>请检查网址是否正确。</p><p style="font-size:12px;color:#999;margin-top:18px">可试试：apple.com.cn · example.com · news.ycombinator.com</p></div>`;
 }
 const SAF_BOOKMARKS=[
   {n:'Apple', u:'https://www.apple.com.cn', c:'#1d1d1f', t:'A'},
@@ -4032,6 +4574,1551 @@ function previewBody(){
   const thumbs=PREV_PAGES.map((f,i)=>`<div class="th${i===0?' on':''}" data-pg="${i}"><div class="thmini">${f()}</div></div>`).join('');
   return `<div class="prev"><div class="thumbs">${thumbs}</div><div class="stage"><div class="pg" id="prevPg">${PREV_PAGES[0]()}</div></div></div>`;
 }
+/* ============================================================
+   以下为「图标包驱动」新增的系统应用
+   图标全部来自 assets/icons/ 中的 macOS 原版 icns 导出，
+   不再依赖手绘 SVG，界面结构与交互均按各自 App 的真实形态实现
+   ============================================================ */
+const IC_PLAY = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7.4 4.4l12.2 7.6-12.2 7.6z"/></svg>';
+const IC_PAUSE= '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6.2" y="4.6" width="3.9" height="14.8" rx="1.2"/><rect x="13.9" y="4.6" width="3.9" height="14.8" rx="1.2"/></svg>';
+const IC_BACK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
+function mmss(s){ const m=Math.floor(s/60), r=Math.floor(s%60); return m+':'+String(r).padStart(2,'0'); }
+
+/* ===================== 播客 ===================== */
+const POD_SHOWS=[
+ {n:'科技早知道', a:'声动活泼', c:'linear-gradient(145deg,#ff8a3d,#c2185b)',
+  eps:[['S7E12','大模型的下一站在哪里',3120],['S7E11','端侧推理的春天',2845],['S7E10','从芯片到应用',3610]]},
+ {n:'代码之外', a:'Byte Talk', c:'linear-gradient(145deg,#4f8cff,#1b2b6b)',
+  eps:[['No.86','程序员的中年危机是伪命题吗',2730],['No.85','我为什么离开大厂去做独立开发',3015],['No.84','远程办公三年后',2480]]},
+ {n:'设计参考', a:'设计参考电台', c:'linear-gradient(145deg,#ffd166,#ef476f)',
+  eps:[['Vol.41','苹果的排版为什么好看',1980],['Vol.40','从拟物到扁平再回到质感',2255],['Vol.39','图标的 1024 个像素',1735]]},
+ {n:'深夜书房', a:'夜航船', c:'linear-gradient(145deg,#6a4c93,#2b1b45)',
+  eps:[['第 58 夜','读《设计中的设计》',3490],['第 57 夜','慢下来的能力',2905],['第 56 夜','关于专注这件事',3120]]},
+ {n:'早咖啡', a:'Daily Brew', c:'linear-gradient(145deg,#ffb37a,#a4501f)',
+  eps:[['0712','一周科技速览',1260],['0711','被低估的生产力工具',1425],['0710','聊聊键盘手感',1180]]},
+];
+function podcastsBody(){
+  return `<div class="pod">
+    <div class="src"><h4>Apple 播客</h4>
+      <div class="it on" data-pview="home"><span class="ic">${sym('radio',15)}</span><span>浏览</span></div>
+      <div class="it" data-pview="recent"><span class="ic">${sym('clock',15)}</span><span>最近更新</span></div>
+      <div class="it" data-pview="saved"><span class="ic">${sym('star',15)}</span><span>已存储</span></div>
+      <div class="it" data-pview="down"><span class="ic">${sym('download',15)}</span><span>已下载</span></div>
+      <h4>我的节目</h4>
+      <div class="it" data-pview="mine"><span class="ic">${sym('music',15)}</span><span>订阅的节目</span></div>
+    </div>
+    <div class="main">
+      <div class="podbody" id="podBody"></div>
+      <div class="pbar">
+        <div class="pbth" id="podThumb" style="background:${POD_SHOWS[0].c}"></div>
+        <div style="flex:1;min-width:0">
+          <div class="pt" id="podTitle">${POD_SHOWS[0].eps[0][1]}</div>
+          <div class="ps" id="podSub">${POD_SHOWS[0].n} · 未播放</div>
+        </div>
+        <div class="pseek" data-pseek><i></i></div>
+        <div class="ps" style="width:34px;text-align:right" id="podTime">0:00</div>
+        <button class="pbtn pri" data-pplay>${IC_PLAY}</button>
+      </div>
+    </div>
+  </div>`;
+}
+const POD_RECENT=[
+ {s:0,e:0,d:'今天 08:20',nw:true},{s:3,e:1,d:'今天 07:05',nw:true},
+ {s:1,e:0,d:'昨天 19:40'},{s:2,e:2,d:'昨天 12:18'},
+ {s:4,e:0,d:'周一 09:00'},{s:0,e:1,d:'周一 07:30'},
+ {s:3,e:2,d:'上周五'},{s:1,e:1,d:'上周四'},
+];
+const POD_SAVED=[{s:2,e:0,d:'3 天前'},{s:3,e:0,d:'上周'},{s:0,e:2,d:'上周'}];
+const POD_DOWN=[{s:1,e:1,mb:42.6},{s:4,e:1,mb:18.3},{s:2,e:1,mb:31.2}];
+function podRowsHTML(list, mode){
+  return list.map(o=>{
+    const sh=POD_SHOWS[o.s], ep=sh.eps[o.e];
+    const sub=sh.n+' · '+mmss(ep[2])+(o.d?' · '+o.d:'')+(mode==='down'?' · 已下载 '+o.mb+' MB':'');
+    return `<div class="pep" data-play="${o.s}:${o.e}">
+      <div class="th" style="background:${sh.c}"></div>
+      <div class="m"><div class="t">${ep[1]}</div><div class="s">${sub}</div></div>
+      ${o.nw?'<span class="newdot" title="未播放"></span>':''}
+      ${mode==='down'?'<span class="dlok">✓</span>':''}
+      <div class="pbtn" style="width:26px;height:26px;flex-basis:26px">${IC_PLAY}</div></div>`;
+  }).join('');
+}
+function podPaneHTML(view){
+  if(view==='show'){
+    const s=POD_SHOWS[podShowIdx];
+    return `<div style="display:flex;align-items:center;gap:14px;margin-bottom:4px">
+        <button class="pbtn" data-pback style="width:26px;height:26px;flex-basis:26px">${IC_BACK}</button>
+        <div class="h1" style="font-size:20px">${s.n}</div></div>
+      <div class="subtle" style="margin:6px 0 14px 40px">${s.a} · ${s.eps.length} 个单集</div>
+      ${s.eps.map((e,i)=>`<div class="pep" data-play="${podShowIdx}:${i}">
+        <div class="th" style="background:${s.c}"></div>
+        <div class="m"><div class="t">${e[1]}</div><div class="s">${e[0]} · ${Math.round(e[2]/60)} 分钟</div></div>
+        <div class="pbtn" style="width:26px;height:26px;flex-basis:26px">${IC_PLAY}</div></div>`).join('')}`;
+  }
+  if(view==='recent'){
+    return `<div class="h1">最近更新</div>
+      <div class="subtle" style="margin:4px 0 14px">你订阅的节目 · ${POD_RECENT.length} 个新单集</div>
+      ${podRowsHTML(POD_RECENT)}`;
+  }
+  if(view==='saved'){
+    return `<div class="h1">已存储</div>
+      <div class="subtle" style="margin:4px 0 14px">稍后收听 · ${POD_SAVED.length} 个单集</div>
+      ${podRowsHTML(POD_SAVED)}`;
+  }
+  if(view==='down'){
+    return `<div class="h1">已下载</div>
+      <div class="subtle" style="margin:4px 0 14px">离线可听 · 共 ${POD_DOWN.reduce((a,o)=>a+o.mb,0).toFixed(1)} MB</div>
+      ${podRowsHTML(POD_DOWN,'down')}`;
+  }
+  if(view==='mine'){
+    const cards=POD_SHOWS.map((s,i)=>`<div class="podsub" data-show="${i}">
+        <div class="mini" style="background:${s.c}">${s.n.slice(0,1)}</div>
+        <div class="m"><div class="t">${s.n}</div>
+          <div class="s">${s.a} · ${s.eps.length} 个单集</div>
+          <div class="s2">最新：${s.eps[0][1]}</div></div>
+        <div class="pbtn" style="width:24px;height:24px;flex-basis:24px">${IC_PLAY}</div></div>`).join('');
+    return `<div class="h1">订阅的节目</div>
+      <div class="subtle" style="margin:4px 0 14px">${POD_SHOWS.length} 个节目 · 每周更新</div>
+      ${cards}`;
+  }
+  const cards=POD_SHOWS.map((s,i)=>`<div class="podit" data-show="${i}">
+      <div class="podcov" style="background:${s.c}"><span class="art">${s.n.slice(0,1)}</span><b>${s.n}</b></div>
+      <div class="nm">${s.n}</div><div class="au">${s.a}</div></div>`).join('');
+  const hot=[];
+  POD_SHOWS.forEach((s,si)=>s.eps.forEach((e,ei)=>hot.push({s,si,e,ei})));
+  const list=hot.slice(0,6).map(o=>`<div class="pep" data-play="${o.si}:${o.ei}">
+      <div class="th" style="background:${o.s.c}"></div>
+      <div class="m"><div class="t">${o.e[1]}</div><div class="s">${o.s.n} · ${mmss(o.e[2])}</div></div>
+      <div class="pbtn" style="width:26px;height:26px;flex-basis:26px">${IC_PLAY}</div></div>`).join('');
+  return `<div class="h1">浏览</div>
+    <div class="h2">编辑精选</div>
+    <div class="podgrid">${cards}</div>
+    <div class="h2">热门单集</div>
+    ${list}`;
+}
+let podShowIdx=0;
+function wirePodcasts(w){
+  const body=w.querySelector('#podBody');
+  const seek=w.querySelector('[data-pseek] i');
+  const timeEl=w.querySelector('#podTime'), titleEl=w.querySelector('#podTitle');
+  const subEl=w.querySelector('#podSub'), btn=w.querySelector('[data-pplay]');
+  const thumb=w.querySelector('#podThumb');
+  let si=0, ei=0, cur=0, playing=false, timer=null;
+  const draw=view=>{ body.innerHTML=podPaneHTML(view); mark(); };
+  const paint=()=>{
+    seek.style.width=Math.min(100, cur/curDur*100)+'%';
+    timeEl.textContent=mmss(cur);
+  };
+  const mark=()=>{
+    const key=si+':'+ei;
+    body.querySelectorAll('.pep').forEach(o=>o.classList.toggle('playing', o.dataset.play===key));
+  };
+  draw('home');
+  let curDur=1;
+  const load=(s,i,autoplay)=>{
+    si=s; ei=i; const sh=POD_SHOWS[s], ep=sh.eps[i];
+    curDur=ep[2]; cur=0;
+    thumb.style.background=sh.c;
+    titleEl.textContent=ep[1];
+    subEl.textContent=sh.n+' · '+ep[0];
+    paint();
+    if(autoplay) play(); else mark();
+  };
+  const play=()=>{
+    playing=true; btn.innerHTML=IC_PAUSE; mark();
+    subEl.textContent=(playing?'正在播放':'已暂停')+' · '+POD_SHOWS[si].eps[ei][0];
+    clearInterval(timer);
+    timer=setInterval(()=>{
+      if(!document.body.contains(w)){ clearInterval(timer); return; }
+      if(!playing) return;
+      cur++; paint();
+      if(cur>=curDur){ cur=0; play(); }
+    }, 1000);
+  };
+  const pause=()=>{
+    playing=false; btn.innerHTML=IC_PLAY;
+    subEl.textContent='已暂停 · '+POD_SHOWS[si].eps[ei][0];
+  };
+  w.querySelector('[data-pplay]').addEventListener('click', ()=>{
+    if(playing) pause(); else { if(cur===0) load(si,ei,true); else play(); }
+  });
+  const seekBox=w.querySelector('[data-pseek]');
+  if(seekBox) seekBox.addEventListener('click', e=>{
+    const r=seekBox.getBoundingClientRect();
+    const ratio=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+    cur=Math.round(ratio*curDur); paint();
+  });
+  body.addEventListener('click', e=>{
+    const sh=e.target.closest('[data-show]');
+    if(sh){ podShowIdx=+sh.dataset.show; draw('show'); return; }
+    if(e.target.closest('[data-pback]')){ draw('home'); return; }
+    const pl=e.target.closest('[data-play]');
+    if(pl){ const [s,i]=pl.dataset.play.split(':').map(Number); load(s,i,true); }
+  });
+  w.querySelectorAll('.src .it').forEach(it=>it.addEventListener('click', ()=>{
+    w.querySelectorAll('.src .it').forEach(o=>o.classList.remove('on'));
+    it.classList.add('on'); draw(it.dataset.pview);
+  }));
+  load(0,0,false); subEl.textContent=POD_SHOWS[0].n+' · 未播放'; btn.innerHTML=IC_PLAY;
+}
+
+/* ===================== TV ===================== */
+const TV_SHOWS=[
+ {n:'太空孤旅', tag:'Apple TV+ · 剧集', c:'linear-gradient(165deg,#2b3f6b,#0a1020 70%)', g:'A', ep:8, mb:1240, prog:62},
+ {n:'晨间直播', tag:'Apple TV+ · 剧情', c:'linear-gradient(165deg,#ff9a6b,#8e2f3c 70%)', g:'M', ep:10, mb:1580, prog:24},
+ {n:'基地', tag:'Apple TV+ · 科幻', c:'linear-gradient(165deg,#3f5d8a,#101a2e 72%)', g:'F', ep:10, mb:1720, prog:88},
+ {n:'人生切割术', tag:'Apple TV+ · 悬疑', c:'linear-gradient(165deg,#5d7d6b,#12241b 72%)', g:'S', ep:9, mb:1360, prog:0},
+ {n:'足球教练', tag:'Apple TV+ · 喜剧', c:'linear-gradient(165deg,#f7d060,#b87a12 72%)', g:'T', ep:12, mb:1420, prog:0},
+ {n:'流人', tag:'Apple TV+ · 谍战', c:'linear-gradient(165deg,#9aa7b8,#2c3440 72%)', g:'S', ep:6, mb:880, prog:0},
+ {n:'史前星球', tag:'Apple TV+ · 纪录片', c:'linear-gradient(165deg,#57c08a,#0f3a29 72%)', g:'P', ep:5, mb:960, prog:0},
+ {n:'蜂群', tag:'Apple TV+ · 惊悚', c:'linear-gradient(165deg,#c86bd8,#2a1030 72%)', g:'S', ep:7, mb:1020, prog:0},
+ {n:'追星号', tag:'Apple TV+ · 冒险', c:'linear-gradient(165deg,#6ba8d8,#123047 72%)', g:'F', ep:8, mb:1140, prog:0},
+ {n:'非常律师', tag:'Apple TV+ · 法律', c:'linear-gradient(165deg,#e8a0a8,#7a2436 72%)', g:'E', ep:16, mb:2060, prog:0},
+];
+const TV_DESC=[
+ '七十二小时通讯中断之后，深空补给站的船员必须决定：是继续等待救援，还是承认他们已经不再孤单。',
+ '纽约清晨五点半，新闻编辑部在为一条尚未证实的消息争吵——而镜头已经打开。',
+ '银河帝国崩塌后的第 412 年，一群流亡者试图用数学重建文明，却先要重建信任。',
+ '一家公司用手术把工作记忆与生活记忆彻底分开，直到有人在走廊里闻到了不属于这里的味道。',
+ '一位美国大学橄榄球教练被空降到英超球队，他唯一懂的战术是——相信更衣室里的每一个人。',
+ '军情五处的「废柴部门」只处理没人要的档案，直到一份档案开始处理他们。',
+ '白垩纪最后的一千万年，恐龙并非注定失败——它们只是遇上了无法预演的气候。',
+ '一群女孩共享同一种集体意识，当其中一个人开始想「我」，蜂群第一次出现了裂缝。',
+ '一艘世代飞船偏离航线四十年，船上的第三代乘客开始怀疑：目的地是否真的存在。',
+ '一位自闭症天才律师用近乎残酷的精确，替那些被系统忽略的人打赢了第一场官司。',
+];
+function tvGridHTML(list){
+  if(!list.length) return '<div class="tvempty">没有找到相关内容</div>';
+  return `<div class="pogrid">${list.map(({s,i})=>`<div class="po" data-tv="${i}">
+      <div class="cv" style="background:${s.c}"><span>${s.g}</span></div>
+      <div class="nm">${s.n}</div><div class="sb">${s.tag}</div></div>`).join('')}</div>`;
+}
+function tvPaneHTML(tab, q){
+  const all=TV_SHOWS.map((s,i)=>({s,i}));
+  if(tab==='plus'){
+    return `<div class="tvdark-hero" style="background:linear-gradient(120deg,#1a1a22,#0a0a0e)">
+        <div><div style="font-size:11px;letter-spacing:.16em;color:#8e93a8">APPLE TV+</div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:-.03em;margin-top:6px">全部原创剧集</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.58);margin-top:6px">${TV_SHOWS.length} 部 · 4K 杜比视界 · 每月更新</div></div>
+      </div>
+      <div class="tvsec">剧集</div>${tvGridHTML(all)}`;
+  }
+  if(tab==='lib'){
+    const rows=TV_SHOWS.slice(0,5).map((s,i)=>`<div class="tvrow" data-tv="${i}">
+        <div class="th" style="background:${s.c}"><span>${s.g}</span></div>
+        <div class="m"><div class="t">${s.n}</div><div class="s">${s.tag} · 共 ${s.ep} 集 · ${(s.mb/1000).toFixed(1)} GB</div></div>
+        <div class="pbtn" style="width:26px;height:26px;flex-basis:26px">${IC_PLAY}</div></div>`).join('');
+    return `<div class="tvsec">已购与下载</div>
+      <div class="tvmeta">${TV_SHOWS.slice(0,5).length} 部 · 已下载 ${(TV_SHOWS.slice(0,5).reduce((a,s)=>a+s.mb,0)/1000).toFixed(1)} GB</div>
+      ${rows}`;
+  }
+  if(tab==='search'){
+    const kw=(q||'').trim();
+    const list=kw? all.filter(o=>o.s.n.includes(kw)||o.s.tag.includes(kw)) : all;
+    return `<div class="tvsearch">
+        <span class="ic">${sym('search',13)}</span>
+        <input id="tvQ" placeholder="搜索剧集、演员或类型" value="${kw.replace(/"/g,'&quot;')}" spellcheck="false">
+      </div>
+      <div class="tvsec">热门搜索</div>
+      <div class="tvchips">${['科幻','剧情','纪录片','悬疑','喜剧'].map(c=>`<b data-tvq="${c}">${c}</b>`).join('')}</div>
+      <div class="tvsec">${kw?'搜索结果':'全部剧集'}</div>
+      <div id="tvResults">${tvGridHTML(list)}</div>`;
+  }
+  const cont=TV_SHOWS.slice(0,3).map((s,i)=>`<div class="tvcont" data-tv="${i}">
+      <div class="th" style="background:${s.c}"><span>${s.g}</span></div>
+      <div class="m"><div class="t">${s.n}</div><div class="s">第 ${Math.max(1,Math.round(s.ep*s.prog/100))} 集 · 已看 ${s.prog}%</div>
+        <div class="cw"><i style="width:${s.prog}%"></i></div></div></div>`).join('');
+  return `<div class="tvdark-hero" style="background:linear-gradient(120deg,#3a2a6b,#0d1226)">
+      <div><div style="font-size:11px;letter-spacing:.16em;color:#9aa4c8">APPLE TV+ 原创</div>
+      <div style="font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:6px">太空孤旅 · 第二季</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.62);margin-top:6px">每周五更新 · 4K 杜比视界</div></div>
+    </div>
+    <div class="tvsec">继续观看</div>${cont}
+    <div class="tvsec">为你推荐</div>${tvGridHTML(all)}`;
+}
+function tvBody(){
+  return `<div class="tva" style="height:100%">
+    <div class="tvapp" style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div class="chiprow">
+        <div class="chip on" data-tvtab="watch">立即观看</div>
+        <div class="chip" data-tvtab="plus">Apple TV+</div>
+        <div class="chip" data-tvtab="lib">资料库</div>
+        <div class="chip" data-tvtab="search">搜索</div>
+      </div>
+      <div class="tvbody" id="tvBody">${tvPaneHTML('watch')}</div>
+    </div>
+  </div>`;
+}
+function wireTV(w){
+  const body=w.querySelector('#tvBody');
+  let tab='watch', q='';
+  const render=()=>{
+    body.innerHTML=tvPaneHTML(tab,q);
+    if(tab==='search'){
+      const inp=body.querySelector('#tvQ');
+      if(inp){
+        inp.addEventListener('input', ()=>{
+          q=inp.value;
+          const kw=q.trim();
+          const list=TV_SHOWS.map((s,i)=>({s,i})).filter(o=>!kw||o.s.n.includes(kw)||o.s.tag.includes(kw));
+          const box=body.querySelector('#tvResults');
+          if(box) box.innerHTML=tvGridHTML(list);
+        });
+        inp.focus();
+      }
+      body.querySelectorAll('[data-tvq]').forEach(b=>b.addEventListener('click', ()=>{
+        q=b.dataset.tvq; render();
+        const i2=body.querySelector('#tvQ'); if(i2){ i2.focus(); i2.select(); }
+      }));
+    }
+  };
+  body.addEventListener('click', e=>{
+    const po=e.target.closest('[data-tv]');
+    if(!po) return;
+    const s=TV_SHOWS[+po.dataset.tv];
+    const ov=document.createElement('div');
+    ov.style.cssText='position:absolute;inset:0;background:rgba(6,6,10,.92);z-index:5;display:flex;align-items:center;justify-content:center';
+    ov.innerHTML='<div style="width:420px;border-radius:14px;overflow:hidden;background:#17171c;box-shadow:0 24px 60px rgba(0,0,0,.7)">'
+      +'<div style="height:170px;background:'+s.c+';display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:rgba(255,255,255,.9)">'+s.g+'</div>'
+      +'<div style="padding:16px 18px 18px"><div style="font-size:18px;font-weight:700">'+s.n+'</div>'
+      +'<div style="font-size:11.5px;color:rgba(255,255,255,.5);margin-top:4px">'+s.tag+' · 2024 · 共 '+s.ep+' 集</div>'
+      +'<div style="font-size:12.5px;line-height:1.66;color:rgba(255,255,255,.72);margin-top:11px">'+(TV_DESC[+po.dataset.tv]||'')+'</div>'
+      +'<div style="display:flex;gap:9px;margin-top:16px"><button class="dubtn go" data-tvplay style="background:#fff;color:#000;border:none">▶ 播放</button>'
+      +'<button class="dubtn" data-tvclose style="background:rgba(255,255,255,.12);border-color:transparent;color:#fff">关闭</button></div></div></div>';
+    w.querySelector('.tvapp').appendChild(ov);
+    ov.addEventListener('click', ev=>{
+      if(ev.target.closest('[data-tvplay]')){
+        ov.remove();
+        toast('正在播放：'+s.n+' · 第 1 集');
+        return;
+      }
+      if(ev.target.closest('[data-tvclose]') || !ev.target.closest('div[style*="width:420px"]')) ov.remove();
+    });
+  });
+  w.querySelectorAll('[data-tvtab]').forEach(c=>c.addEventListener('click', ()=>{
+    w.querySelectorAll('[data-tvtab]').forEach(o=>o.classList.remove('on'));
+    c.classList.add('on');
+    tab=c.dataset.tvtab; q='';
+    render(); body.scrollTop=0;
+  }));
+}
+
+/* ===================== 图书 ===================== */
+const BOOK_TXT=[
+ '好的设计不是把东西做得更漂亮，而是让人在使用的过程中不再需要思考。当一件物品需要说明书时，它已经在某处失败了。',
+ '留白不是空的。它像呼吸之间的停顿，让前面的句子有了重量，也让后面的句子有了位置。',
+ '我们常常低估熟悉感的成本。一个人愿意再次打开某个界面，往往不是因为它功能最多，而是因为它每一次都在同一个地方。',
+ '质感来自细节的密度。圆角半径相差两个像素，阴影偏移相差一个像素，眼睛也许说不出来，但手会知道。',
+];
+const BOOKS=[
+ {t:'设计中的设计', a:'原研哉', c:'linear-gradient(160deg,#efe9dc,#b8ab8e)', p:'#5a4f36', tag:'design', st:'done'},
+ {t:'安静的界面', a:'林深', c:'linear-gradient(160deg,#8fa8c8,#2f4664)', p:'#ffffff', tag:'design', st:'reading', pg:62},
+ {t:'像素与手感', a:'周未', c:'linear-gradient(160deg,#f0b7a4,#a34a35)', p:'#ffffff', tag:'design', st:'reading', pg:28},
+ {t:'窗口的秩序', a:'陈默', c:'linear-gradient(160deg,#c9d6c0,#3d5a3a)', p:'#ffffff', tag:'design', st:'done'},
+ {t:'慢下来的能力', a:'苏白', c:'linear-gradient(160deg,#d8c9ea,#4b3a68)', p:'#ffffff', tag:'design', st:'want'},
+ {t:'造物小史', a:'李维', c:'linear-gradient(160deg,#f6d9a0,#96601c)', p:'#4a3410', tag:'tech', st:'done'},
+ {t:'界面的语法', a:'顾清', c:'linear-gradient(160deg,#a8c8e8,#28517a)', p:'#ffffff', tag:'tech', st:'reading', pg:45},
+ {t:'像素之外', a:'程野', c:'linear-gradient(160deg,#e8b8d8,#7a3560)', p:'#ffffff', tag:'tech', st:'want'},
+];
+const BK_VIEWS={
+  all:{t:'全部图书', s:'共 8 本 · 按最近添加排序'},
+  reading:{t:'正在阅读', s:'接着上次读到的位置'},
+  want:{t:'想读', s:'书架上的下一步'},
+  done:{t:'已读完', s:'今年读完的书'},
+  design:{t:'设计', s:'收藏 · 设计与排版'},
+  tech:{t:'技术', s:'收藏 · 技术与工程'},
+};
+function bookShelfHTML(view){
+  const list=BOOKS.map((b,i)=>({b,i})).filter(o=>!view||view==='all'||o.b.st===view||o.b.tag===view);
+  if(!list.length) return '<div class="emptybox">这里还没有书</div>';
+  return list.map(({b,i})=>`<div class="bk" data-book="${i}">
+      <div class="cv" style="background:${b.c}"><b style="color:${b.p}">${b.t}</b></div>
+      ${b.st==='reading'?`<div class="prg"><i style="width:${b.pg}%"></i></div>`:''}
+      <div class="nm">${b.t}</div>
+      <div class="au">${b.a}${b.st==='reading'?' · 已读 '+b.pg+'%':b.st==='done'?' · 已读完':''}</div></div>`).join('');
+}
+function bkPaneHTML(view){
+  const v=BK_VIEWS[view]||BK_VIEWS.all;
+  const list=BOOKS.filter(b=>view==='all'||b.st===view||b.tag===view);
+  return `<div class="h1">${v.t}</div>
+    <div class="subtle" style="margin-top:4px">${view==='all'?('共 '+book_shelf_count()+' 本 · 按最近添加排序'):v.s}</div>
+    <div class="h2">${view==='reading'?'继续阅读':view==='want'?'准备开始':view==='done'?'已完成':'最近添加'}</div>
+    <div class="shelf">${bookShelfHTML(view)}</div>
+    ${list.length?'':'<div class="emptybox">这里还没有书</div>'}`;
+}
+function book_shelf_count(){ return BOOKS.length; }
+function booksBody(){
+  return `<div class="bka">
+    <div class="src"><h4>书库</h4>
+      <div class="it on" data-bview="all"><span class="ic">${sym('book',15)}</span><span>全部图书</span></div>
+      <div class="it" data-bview="reading"><span class="ic">${sym('book',15)}</span><span>正在阅读</span></div>
+      <div class="it" data-bview="want"><span class="ic">${sym('star',15)}</span><span>想读</span></div>
+      <div class="it" data-bview="done"><span class="ic">${sym('book',15)}</span><span>已读完</span></div>
+      <h4>收藏</h4>
+      <div class="it" data-bview="design"><span class="ic">${sym('grid',15)}</span><span>设计</span></div>
+      <div class="it" data-bview="tech"><span class="ic">${sym('grid',15)}</span><span>技术</span></div>
+    </div>
+    <div class="main">
+      <div class="bkbody" id="bkBody">${bkPaneHTML('all')}</div>
+    </div>
+  </div>`;
+}
+function wireBooks(w){
+  const body=w.querySelector('#bkBody');
+  let curView='all';
+  body.addEventListener('click', e=>{
+    const bk=e.target.closest('[data-book]');
+    if(!bk) return;
+    const b=BOOKS[+bk.dataset.book];
+    body.classList.remove('bkbody');
+    body.style.padding='0'; body.style.overflow='hidden';
+    body.innerHTML='<div style="height:100%;display:flex;flex-direction:column">'
+      +'<div style="display:flex;align-items:center;gap:9px;padding:8px 12px;border-bottom:.5px solid rgba(0,0,0,.1)">'
+      +'<button class="pbtn" data-bkback style="width:24px;height:24px;flex-basis:24px">'+IC_BACK+'</button>'
+      +'<div style="font-size:12.5px;font-weight:600">'+b.t+'</div>'
+      +'<div style="margin-left:auto;font-size:11.5px;color:#8a8a8e">第 1 章 / 共 3 章</div></div>'
+      +'<div class="reader" style="flex:1"><div class="page"><h3>'+b.t+'</h3><div class="ch">'+b.a+' · 第一章 手感</div>'
+      +BOOK_TXT.map(p=>'<p>'+p+'</p>').join('')+'<p>'+BOOK_TXT[1]+'</p></div></div></div>';
+    body.querySelector('[data-bkback]').addEventListener('click', ()=>{
+      body.style.padding=''; body.style.overflow='';
+      body.className='bkbody';
+      body.innerHTML=bkPaneHTML(curView);
+    });
+  });
+  w.querySelectorAll('[data-bview]').forEach(it=>it.addEventListener('click', ()=>{
+    w.querySelectorAll('.src .it').forEach(o=>o.classList.remove('on')); it.classList.add('on');
+    curView=it.dataset.bview;
+    body.style.padding=''; body.style.overflow='';
+    body.className='bkbody';
+    body.innerHTML=bkPaneHTML(curView);
+    body.scrollTop=0;
+  }));
+}
+
+/* ===================== 股市 ===================== */
+const STOCKS=[
+ {sy:'AAPL', cn:'Apple Inc.', px:214.32, chg:2.18, pct:1.03},
+ {sy:'MSFT', cn:'Microsoft Corp.', px:428.15, chg:-1.82, pct:-0.42},
+ {sy:'NVDA', cn:'NVIDIA Corp.', px:118.76, chg:2.68, pct:2.31},
+ {sy:'TSLA', cn:'Tesla, Inc.', px:242.80, chg:-4.35, pct:-1.76},
+ {sy:'GOOG', cn:'Alphabet Inc.', px:178.44, chg:0.50, pct:0.28},
+ {sy:'AMZN', cn:'Amazon.com, Inc.', px:186.09, chg:1.68, pct:0.91},
+ {sy:'META', cn:'Meta Platforms, Inc.', px:502.31, chg:-3.24, pct:-0.64},
+ {sy:'09988', cn:'阿里巴巴 · 港股', px:78.55, chg:1.15, pct:1.49},
+];
+function stkHist(n, seed, drift){
+  let v=0.5, s=seed, a=[];
+  for(let i=0;i<n;i++){
+    s=(s*9301+49297)%233280;
+    v += (s/233280-0.5)*0.15 + drift;
+    v = Math.max(0.06, Math.min(0.94, v));
+    a.push(v);
+  }
+  return a;
+}
+function stkChartHTML(pts, up){
+  const W=560, H=176, n=pts.length;
+  const col = up ? '#1a7f37' : '#d70015';
+  const ys = v => (H - 10) - v*(H-26);
+  const xs = i => i/(n-1)*W;
+  let line=''; pts.forEach((v,i)=>{ line += (i?'L':'M') + xs(i).toFixed(1) + ' ' + ys(v).toFixed(1) + ' '; });
+  const area = line + 'L'+W+' '+H+' L0 '+H+' Z';
+  const uid = 'sg'+(++__calSeq);
+  const last = pts[n-1];
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${col}" stop-opacity=".26"/><stop offset="1" stop-color="${col}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <g stroke="rgba(0,0,0,.07)" stroke-width="1">
+      <line x1="0" y1="${H*0.25}" x2="${W}" y2="${H*0.25}"/>
+      <line x1="0" y1="${H*0.5}" x2="${W}" y2="${H*0.5}"/>
+      <line x1="0" y1="${H*0.75}" x2="${W}" y2="${H*0.75}"/>
+    </g>
+    <path d="${area}" fill="url(#${uid})"/>
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${xs(n-1)}" cy="${ys(last)}" r="3.4" fill="${col}"/>
+  </svg>`;
+}
+function stocksBody(){
+  const rows=STOCKS.map((s,i)=>{
+    const up=s.pct>=0, h=stkHist(24, i*137+11, up?0.008:-0.008);
+    const pts=h.map(v=>ysMini(v)).join(' ');
+    return `<div class="stkrow${i===0?' on':''}" data-stk="${i}">
+      <div class="m"><div class="sy">${s.sy}</div><div class="cn">${s.cn}</div></div>
+      <svg viewBox="0 0 46 22" style="width:46px;height:22px;flex:0 0 46px">
+        <polyline points="${pts}" fill="none" stroke="${up?'#1a7f37':'#d70015'}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <div style="text-align:right"><div class="px">${s.px.toFixed(2)}</div>
+        <div class="pc ${up?'upbg':'dnbg'}" style="margin-top:2px">${up?'+':''}${s.pct.toFixed(2)}%</div></div>
+    </div>`;
+  }).join('');
+  return `<div class="stka">
+    <div class="stklist">${rows}</div>
+    <div class="stkbig">
+      <div class="nm" id="stkName">${STOCKS[0].cn} · ${STOCKS[0].sy}</div>
+      <div class="pn" id="stkPrice">${STOCKS[0].px.toFixed(2)}</div>
+      <div class="pc ${STOCKS[0].pct>=0?'upbg':'dnbg'}" id="stkChg" style="align-self:flex-start;margin-top:5px;font-size:12px">
+        ${STOCKS[0].pct>=0?'+':''}${STOCKS[0].chg.toFixed(2)} (${STOCKS[0].pct.toFixed(2)}%)</div>
+      <div class="stkchart" id="stkChart"></div>
+      <div class="strange" id="stkRange"><b class="on" data-r="1D">1天</b><b data-r="1W">1周</b><b data-r="1M">1月</b><b data-r="3M">3月</b><b data-r="1Y">1年</b></div>
+    </div>
+  </div>`;
+}
+function ysMini(v){ return (20 - v*18).toFixed(1); }
+function wireStocks(w){
+  let idx=0, range='1D';
+  const chart=w.querySelector('#stkChart');
+  const RN={ '1D':30,'1W':46,'1M':60,'3M':72,'1Y':90 };
+  const draw=()=>{
+    const s=STOCKS[idx], up=s.pct>=0;
+    const pts=stkHist(RN[range], idx*137+11, up?0.009:-0.009);
+    pts[pts.length-1]=Math.min(0.94, Math.max(0.08, 0.42 + s.pct/6));
+    chart.innerHTML=stkChartHTML(pts, up);
+    w.querySelector('#stkName').textContent=s.cn+' · '+s.sy;
+    w.querySelector('#stkPrice').textContent=s.px.toFixed(2);
+    const chg=w.querySelector('#stkChg');
+    chg.className='pc '+(up?'upbg':'dnbg');
+    chg.style.alignSelf='flex-start'; chg.style.marginTop='5px'; chg.style.fontSize='12px';
+    chg.textContent=(up?'+':'')+s.chg.toFixed(2)+' ('+(up?'+':'')+s.pct.toFixed(2)+'%)';
+  };
+  draw();
+  w.querySelectorAll('[data-stk]').forEach(r=>r.addEventListener('click', ()=>{
+    w.querySelectorAll('[data-stk]').forEach(o=>o.classList.remove('on'));
+    r.classList.add('on'); idx=+r.dataset.stk; draw();
+  }));
+  w.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click', ()=>{
+    w.querySelectorAll('[data-r]').forEach(o=>o.classList.remove('on'));
+    b.classList.add('on'); range=b.dataset.r; draw();
+  }));
+  const t=setInterval(()=>{
+    if(!document.body.contains(w)){ clearInterval(t); return; }
+    STOCKS.forEach(s=>{
+      const d=(Math.random()-0.5)*s.px*0.0022;
+      s.px=Math.max(1, s.px+d);
+      s.chg+=d; s.pct=s.chg/(s.px-s.chg)*100;
+    });
+    const rows=w.querySelectorAll('[data-stk] .px');
+    rows.forEach((el,i)=>{ el.textContent=STOCKS[i].px.toFixed(2); });
+    const p=w.querySelector('#stkPrice'); if(p) p.textContent=STOCKS[idx].px.toFixed(2);
+  }, 3200);
+}
+
+/* ===================== 新闻 ===================== */
+const NEWS=[
+ {s:'少数派', t:'我们花了三个月，把一台十年前的 Mac 装进了浏览器', d:'12 分钟前',
+  c:'linear-gradient(150deg,#ff8f5a,#c02f4b)', body:[
+  '一个周末的深夜，我盯着屏幕上那个熟悉又陌生的桌面：菜单栏、程序坞、可以拖动的窗口，甚至还有那块会随系统时间跳动的日历。它跑在浏览器里，没有安装任何东西。',
+  '很多人问，为什么要做一个网页版的 macOS？答案很简单：它是一种最好的界面语言练习。窗口的圆角、阴影的层次、按钮的反馈，这些东西一旦动手复刻，你才会意识到它们被设计得多么克制。',
+  '最难的从来不是画出一个像样的图标，而是让所有细节在同一套规则下自洽：间距是 8 的倍数，字重只有两档，动效不超过 300 毫秒。',
+  '当我们把最后一块拼图——锁屏——做完时，团队里有人说了句：现在它终于像一个可以开机的东西了。']},
+ {s:'IT之家', t:'苹果发布新一代芯片，能效比再提升 40%', d:'38 分钟前',
+  c:'linear-gradient(150deg,#7aa8ff,#1b3a8a)', body:[
+  '新芯片采用第二代 3 纳米工艺，在同等功耗下多核性能提升约 40%，同时内存带宽增加 25%。',
+  '官方数据显示，剪辑 8K 视频的续航时间比上一代延长了近两小时，而在待机状态下功耗进一步降低。',
+  '分析人士认为，这一代产品的重点并非峰值性能，而是持续负载下的能效曲线。']},
+ {s:'爱范儿', t:'为什么好的界面总让你「不用想」', d:'1 小时前',
+  c:'linear-gradient(150deg,#9ad6a8,#1f6b46)', body:[
+  '交互设计里有一个朴素的标准：用户不需要学习。当你把鼠标移到窗口左上角，红色按钮代表关闭，这个映射一旦建立，就再也不需要解释。',
+  '这也是为什么复刻经典界面是一种训练：你必须放弃个人表达，去服从一套已经被人熟悉了二十年的约定。',
+  '约定本身就是效率。']},
+ {s:'cnBeta', t:'开源社区用一个周末复刻了整套系统图标', d:'2 小时前',
+  c:'linear-gradient(150deg,#c9a7ff,#4b2a8a)', body:[
+  '项目发起者把 1024 像素的原始素材整理成统一的资源包，覆盖了从访达到时间机器的四十多个应用。',
+  '有意思的是，最受欢迎的不是最复杂的图标，而是那个只有一条横线的「文本编辑」。',
+  '简洁往往最难。']},
+ {s:'The Verge', t:'The web desktop is quietly coming back', d:'3 小时前',
+  c:'linear-gradient(150deg,#8ad4e8,#155a70)', body:[
+  'A decade after the first browser-based desktops failed, a new generation of developers is trying again — this time without the ambition of replacing your operating system.',
+  'Instead, they are treating the desktop metaphor as a design language: a familiar stage for demos, portfolios and teaching materials.',
+  'The result feels less like an emulator and more like a tribute.']},
+ {s:'知乎日报', t:'如何评价把 macOS 复刻到网页这件事', d:'5 小时前',
+  c:'linear-gradient(150deg,#ffd479,#a86a10)', body:[
+  '高赞回答：技术上它没有那么难，难的是审美上的自律。大部分复刻作品失败在「多加了一点」。',
+  '第二条回答更直接：能跑起来、能点、不崩，就已经超过 90% 的同类项目了。']},
+];
+const NEWS_META=[
+  {cat:'design', saved:true}, {cat:'tech'}, {cat:'design', saved:true},
+  {cat:'tech'}, {cat:'tech'}, {cat:'design'}
+];
+const NW_VIEWS={
+  today:{t:'今天', s:'为你精选 · 6 篇报道'},
+  tech:{t:'科技', s:'科技频道 · 3 篇报道'},
+  design:{t:'设计', s:'设计频道 · 3 篇报道'},
+  saved:{t:'已存储', s:'稍后阅读 · 2 篇报道'},
+};
+function nwCardsHTML(view){
+  const idx=NEWS.map((n,i)=>({n,i,m:NEWS_META[i]||{}}))
+    .filter(o=> view==='today' || (view==='saved' ? o.m.saved : o.m.cat===view));
+  if(!idx.length) return '<div class="emptybox">这里还没有报道</div>';
+  return idx.map(({n,i,m})=>`<div class="nwcard" data-news="${i}">
+      <div class="th" style="background:${n.c}"><span>${n.s.slice(0,2)}</span></div>
+      <div class="m"><div class="nsrc">${n.s}${m.saved?' · 已存储':''}</div><div class="t">${n.t}</div><div class="d">${n.d}</div></div>
+    </div>`).join('');
+}
+function nwPaneHTML(view){
+  const v=NW_VIEWS[view]||NW_VIEWS.today;
+  return `<div class="h1">${v.t}</div>
+    <div class="subtle" style="margin:4px 0 16px">${v.s}</div>
+    <div class="nwgrid">${nwCardsHTML(view)}</div>`;
+}
+function newsBody(){
+  return `<div class="nwa">
+    <div class="src"><h4>Apple News</h4>
+      <div class="it on" data-nview="today"><span class="ic">${sym('note',15)}</span><span>今天</span></div>
+      <div class="it" data-nview="tech"><span class="ic">${sym('grid',15)}</span><span>科技</span></div>
+      <div class="it" data-nview="design"><span class="ic">${sym('grid',15)}</span><span>设计</span></div>
+      <div class="it" data-nview="saved"><span class="ic">${sym('star',15)}</span><span>已存储</span></div>
+    </div>
+    <div class="main">
+      <div class="nwbody" id="nwBody">${nwPaneHTML('today')}</div>
+    </div>
+  </div>`;
+}
+function wireNews(w){
+  const body=w.querySelector('#nwBody');
+  let curView='today';
+  body.addEventListener('click', e=>{
+    const c=e.target.closest('[data-news]'); if(!c) return;
+    const n=NEWS[+c.dataset.news];
+    body.className='nwart'; body.style.padding='0';
+    body.innerHTML='<div style="padding:16px 40px 0"><button class="pbtn" data-nwback style="width:24px;height:24px;flex-basis:24px">'+IC_BACK+'</button></div>'
+      +'<div class="nsrc" style="margin-top:10px">'+n.s+'</div><h2>'+n.t+'</h2>'
+      +'<div class="meta">'+n.d+' · 阅读约 2 分钟</div>'
+      +'<div class="hero" style="background:'+n.c+'"><span>'+n.s.slice(0,2)+'</span></div>'
+      +n.body.map(p=>'<p>'+p+'</p>').join('');
+    body.querySelector('[data-nwback]').addEventListener('click', ()=>{
+      body.className='nwbody'; body.style.padding='';
+      body.innerHTML=nwPaneHTML(curView);
+    });
+  });
+  w.querySelectorAll('[data-nview]').forEach(it=>it.addEventListener('click', ()=>{
+    w.querySelectorAll('.src .it').forEach(o=>o.classList.remove('on')); it.classList.add('on');
+    curView=it.dataset.nview;
+    body.className='nwbody'; body.style.padding='';
+    body.innerHTML=nwPaneHTML(curView);
+    body.scrollTop=0;
+  }));
+}
+
+/* ===================== 语音备忘录 ===================== */
+const VMS=[
+ {t:'桌面交互想法', dur:74, d:'今天 09:12'},
+ {t:'产品评审会摘要', dur:186, d:'昨天 16:40'},
+ {t:'路上想到的一句文案', dur:23, d:'昨天 08:05'},
+ {t:'背景音乐草稿', dur:132, d:'周一 21:07'},
+];
+function vmWave(n, seed){
+  let s=seed||7, a=[];
+  for(let i=0;i<n;i++){ s=(s*9301+49297)%233280; a.push(0.16+ (s/233280)*0.84); }
+  return a;
+}
+function voicememosBody(){
+  const rows=VMS.map((v,i)=>`<div class="vmrow${i===0?' on':''}" data-vm="${i}">
+      <div style="width:22px;height:22px;border-radius:50%;background:rgba(10,124,255,.14);color:#0a7cff;display:flex;align-items:center;justify-content:center;flex:0 0 22px">${sym('mic',12)}</div>
+      <div class="m"><div class="t">${v.t}</div><div class="s">${v.d} · ${mmss(v.dur)}</div></div>
+    </div>`).join('');
+  return `<div class="vma">
+    <div class="src" style="width:236px;flex-basis:236px"><h4>我的录音</h4>${rows}
+      <div style="padding:10px 9px;font-size:11.5px;color:#9a9a9e">共 ${VMS.length} 条录音</div></div>
+    <div class="main">
+      <div style="padding:14px 18px 4px;border-bottom:.5px solid rgba(0,0,0,.08)">
+        <div style="font-size:15px;font-weight:700;color:#1d1d1f" id="vmTitle">${VMS[0].t}</div>
+        <div class="subtle" style="margin-top:3px" id="vmMeta">${VMS[0].d} · ${mmss(VMS[0].dur)}</div>
+      </div>
+      <div class="vmwave" id="vmWave"></div>
+      <div class="vmctl">
+        <button class="pbtn" data-vmrew style="width:26px;height:26px;flex-basis:26px">↺</button>
+        <button class="pbtn pri" data-vmplay style="width:42px;height:42px;flex-basis:42px">${IC_PLAY}</button>
+        <button class="pbtn" data-vmrec style="width:30px;height:30px;flex-basis:30px;background:#ff3b30;color:#fff">●</button>
+        <div style="font-size:11.5px;color:#8a8a8e;width:62px;text-align:right" id="vmTime">0:00 / ${mmss(VMS[0].dur)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function wireVoiceMemos(w){
+  const wave=w.querySelector('#vmWave');
+  const timeEl=w.querySelector('#vmTime');
+  const btn=w.querySelector('[data-vmplay]'), rec=w.querySelector('[data-vmrec]');
+  let idx=0, t=0, playing=false, timer=null, recording=false, recT=0, recTimer=null;
+  const paint=()=>{
+    const bars=vmWave(96, idx*31+5);
+    const played=Math.round(t/VMS[idx].dur*96);
+    wave.innerHTML=bars.map((v,i)=>{
+      const h=Math.round(8+v*54);
+      return '<i style="height:'+h+'px" class="'+(i<played?'hot':'')+'"></i>';
+    }).join('');
+    timeEl.textContent=mmss(t)+' / '+mmss(VMS[idx].dur);
+  };
+  paint();
+  const stop=()=>{ playing=false; clearInterval(timer); btn.innerHTML=IC_PLAY; };
+  btn.addEventListener('click', ()=>{
+    if(recording) return;
+    if(playing){ stop(); return; }
+    playing=true; btn.innerHTML=IC_PAUSE;
+    clearInterval(timer);
+    timer=setInterval(()=>{
+      if(!document.body.contains(w)){ clearInterval(timer); return; }
+      if(!playing) return;
+      t++; if(t>VMS[idx].dur){ t=VMS[idx].dur; stop(); }
+      paint();
+    }, 1000);
+  });
+  rec.addEventListener('click', ()=>{
+    if(recording){
+      recording=false; clearInterval(recTimer);
+      rec.style.background='#ff3b30'; rec.textContent='●';
+      timeEl.textContent=mmss(0)+' / '+mmss(recT||1);
+      return;
+    }
+    recording=true; recT=0; t=0; stop();
+    rec.style.background='#3a3a3c'; rec.textContent='■';
+    clearInterval(recTimer);
+    recTimer=setInterval(()=>{
+      if(!document.body.contains(w)){ clearInterval(recTimer); return; }
+      recT++;
+      const bars=vmWave(96, recT*7+3);
+      wave.innerHTML=bars.map(v=>'<i class="hot" style="height:'+Math.round(8+v*54)+'px"></i>').join('');
+      timeEl.textContent='录制中 '+mmss(recT);
+    }, 1000);
+  });
+  const rew=w.querySelector('[data-vmrew]');
+  if(rew) rew.addEventListener('click', ()=>{ t=0; stop(); paint(); });
+  wave.addEventListener('click', e=>{
+    if(recording) return;
+    const r=wave.getBoundingClientRect();
+    const ratio=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+    t=Math.round(ratio*VMS[idx].dur); paint();
+  });
+  w.querySelectorAll('[data-vm]').forEach(r=>r.addEventListener('click', ()=>{
+    w.querySelectorAll('[data-vm]').forEach(o=>o.classList.remove('on'));
+    r.classList.add('on'); idx=+r.dataset.vm; t=0; stop(); paint();
+    w.querySelector('#vmTitle').textContent=VMS[idx].t;
+    w.querySelector('#vmMeta').textContent=VMS[idx].d+' · '+mmss(VMS[idx].dur);
+  }));
+}
+
+/* ===================== 词典 ===================== */
+const DICT=[
+ {w:'serendipity', ph:'/ˌserənˈdɪpəti/', pos:'名词', def:['意外发现美好事物的运气；机缘巧合。',
+   '指在没有预期的情况下，偶然遇见有价值或令人愉快的事物的能力。'],
+  ex:'Finding that little bookshop was pure serendipity.'},
+ {w:'ephemeral', ph:'/ɪˈfem(ə)rəl/', pos:'形容词', def:['短暂的；转瞬即逝的。',
+   '形容存在时间极短、很快消失的事物，常用于描述流行、感受或自然现象。'],
+  ex:'The beauty of the cherry blossom is ephemeral.'},
+ {w:'resilience', ph:'/rɪˈzɪliəns/', pos:'名词', def:['韧性；恢复力。',
+   '受到压力、挫折或变化之后恢复原有形态或状态的能力。'],
+  ex:'The design shows resilience under heavy load.'},
+ {w:'nuance', ph:'/ˈnjuːɑːns/', pos:'名词', def:['细微差别；微妙之处。',
+   '在含义、颜色、声音或态度上的轻微差异。'],
+  ex:'There is a nuance in the way the shadow falls.'},
+ {w:'meticulous', ph:'/məˈtɪkjələs/', pos:'形容词', def:['一丝不苟的；极其仔细的。',
+   '对细节给予极大关注，几乎不留任何疏漏。'],
+  ex:'She is meticulous about pixel alignment.'},
+ {w:'留白', ph:'liú bái', pos:'名词 · 汉语', def:['书画、排版中故意留出的空白。',
+   '在界面设计中指不放置内容的呼吸空间，用于分隔与强调。'],
+  ex:'留白不是空的，它让内容有了节奏。'},
+ {w:'质感', ph:'zhì gǎn', pos:'名词 · 汉语', def:['材料表面给人的真实触感与视觉印象。',
+   '在数字界面中指通过阴影、高光与噪点营造出的材质真实感。'],
+  ex:'这个按钮的质感来自一层极淡的内阴影。'},
+];
+const DIC_SRC=['牛津英汉双解','现代汉英词典','同义词与反义词'];
+function dictionaryBody(){
+  const lib=DIC_SRC.map((s,i)=>`<div class="it${i===0?' on':''}" data-dsrc="${i}">
+      <span class="ic">${i===2?sym('grid',14):sym('book',14)}</span><span>${s.replace('（演示数据）','')}</span></div>`).join('');
+  const recent=DICT.slice(0,5).map((d,i)=>`<div class="it" data-dq="${i}">
+      <span class="ic">${sym('clock',13)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.w}</span></div>`).join('');
+  return `<div class="dica">
+    <div class="src" style="width:176px;flex-basis:176px"><h4>词典库</h4>${lib}
+      <h4>最近查询</h4>${recent}</div>
+    <div class="main">
+      <div class="dicsearch">${sym('search',14)}
+        <input id="dicInput" placeholder="搜索单词或短语" value="serendipity" spellcheck="false">
+      </div>
+      <div class="dicbody" id="dicBody">${dicEntryHTML(DICT[0])}</div>
+    </div>
+  </div>`;
+}
+function dicEntryHTML(d, src){
+  return `<div class="dicword">${d.w}</div><div class="dicph">${d.ph}</div>
+    <div class="dicpos">${d.pos}</div>
+    ${d.def.map((x,i)=>`<div class="dicdef" style="margin-bottom:8px"><b style="color:#8a8a8e;font-weight:600">${i+1}. </b>${x}</div>`).join('')}
+    <div class="dicpos" style="margin-top:18px">例句</div>
+    <div class="dicex">${d.ex}</div>
+    <div style="margin-top:26px;font-size:11px;color:#a8a8ae">来源 · ${src||DIC_SRC[0]}（演示数据）</div>`;
+}
+function wireDictionary(w){
+  const inp=w.querySelector('#dicInput'), body=w.querySelector('#dicBody');
+  let src=DIC_SRC[0];
+  const show=q=>{
+    const k=q.trim().toLowerCase();
+    if(!k){ body.innerHTML=dicEntryHTML(DICT[0], src); return; }
+    const hit=DICT.find(d=>d.w.toLowerCase()===k) || DICT.find(d=>d.w.toLowerCase().includes(k)) || DICT.find(d=>d.def.join('').includes(q));
+    body.innerHTML = hit ? dicEntryHTML(hit, src)
+      : `<div style="padding:26px 0;color:#8a8a8e;font-size:13px">没有找到「${escHTML(q)}」的词条<br><span style="font-size:11.5px">试试 serendipity、ephemeral、留白</span></div>`;
+  };
+  inp.addEventListener('input', ()=>show(inp.value));
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') show(inp.value); });
+  w.querySelectorAll('[data-dsrc]').forEach(it=>it.addEventListener('click', ()=>{
+    w.querySelectorAll('[data-dsrc]').forEach(o=>o.classList.remove('on')); it.classList.add('on');
+    src=DIC_SRC[+it.dataset.dsrc]; show(inp.value);
+  }));
+  w.querySelectorAll('[data-dq]').forEach(it=>it.addEventListener('click', ()=>{
+    inp.value=DICT[+it.dataset.dq].w; show(inp.value);
+  }));
+}
+
+/* ===================== 字体册 ===================== */
+const FONTS=[
+ {n:'苹方 PingFang SC', css:'"PingFang SC","Microsoft YaHei",sans-serif', fav:true, note:'系统中文界面字体'},
+ {n:'黑体-简 Heiti SC', css:'"Heiti SC","SimHei",sans-serif', fav:false, note:'标题与强调'},
+ {n:'宋体-简 Songti SC', css:'"Songti SC","SimSun",serif', fav:false, note:'正文与印刷风格'},
+ {n:'楷体-简 Kaiti SC', css:'"Kaiti SC","KaiTi",serif', fav:false, note:'手写感衬线'},
+ {n:'Helvetica Neue', css:'"Helvetica Neue",Helvetica,Arial,sans-serif', fav:false, note:'经典无衬线'},
+ {n:'SF Pro Display', css:'-apple-system,"SF Pro Display","Segoe UI",sans-serif', fav:true, note:'系统显示字体'},
+ {n:'Georgia', css:'Georgia,"Times New Roman",serif', fav:true, note:'屏幕阅读衬线'},
+ {n:'Menlo', css:'Menlo,"SF Mono",Consolas,monospace', fav:false, note:'等宽终端字体'},
+ {n:'Courier New', css:'"Courier New",Courier,monospace', fav:false, note:'打字机风格'},
+];
+function fbRowsHTML(group){
+  const arr=FONTS.map((f,i)=>({f,i})).filter(o=> group!=='fav' || o.f.fav);
+  if(!arr.length) return '<div class="emptybox">没有收藏的字体</div>';
+  return arr.map(({f,i})=>`<div class="fbrow${i===0?' on':''}" data-fb="${i}" style="font-family:${f.css}">
+      <span>${f.n}</span></div>`).join('');
+}
+function fontbookBody(){
+  const rows=fbRowsHTML('all');
+  return `<div class="fba">
+    <div class="src" style="width:212px;flex-basis:212px"><h4>字体集</h4>
+      <div class="it on" data-fbg="all"><span class="ic">${sym('list',15)}</span><span>所有字体</span></div>
+      <div class="it" data-fbg="fav"><span class="ic">${sym('star',15)}</span><span>收藏</span></div>
+      <h4>字体系列</h4><div id="fbList">${rows}</div>
+    </div>
+    <div class="fbprev">
+      <div class="top" style="display:flex;align-items:center;gap:12px">
+        <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#1d1d1f" id="fbName">${FONTS[0].n}</div>
+          <div class="subtle" id="fbNote">${FONTS[0].note}</div></div>
+        <div style="display:flex;align-items:center;gap:7px">
+          <span class="fbcnt" id="fbCount">所有字体 · ${FONTS.length} 个</span>
+          <span style="font-size:11px;color:#8a8a8e;margin-left:8px">字号</span>
+          <input type="range" id="fbSize" min="14" max="64" value="30" style="width:110px;accent-color:#0a7cff">
+          <span style="font-size:11.5px;color:#3a3a40;width:26px;font-variant-numeric:tabular-nums" id="fbSizeV">30</span>
+        </div>
+      </div>
+      <div class="big" id="fbPrev"></div>
+    </div>
+  </div>`;
+}
+function wireFontBook(w){
+  let idx=0, size=30;
+  const prev=w.querySelector('#fbPrev');
+  const draw=()=>{
+    const f=FONTS[idx];
+    prev.style.fontFamily=f.css;
+    prev.innerHTML='<p style="font-size:'+(size*2)+'px;line-height:1.16;letter-spacing:-.03em">永和九年</p>'
+      +'<p style="font-size:'+size+'px;line-height:1.3">The quick brown fox</p>'
+      +'<p style="font-size:'+Math.round(size*0.78)+'px;line-height:1.42">字体是界面的声音，它决定了同一句话被如何听见。</p>'
+      +'<p style="font-size:'+Math.round(size*0.6)+'px;line-height:1.5;color:#6b6b70">0123456789 · ABCDEFGHIJ · ！？，。、</p>';
+    w.querySelector('#fbName').textContent=f.n;
+    w.querySelector('#fbNote').textContent=f.note;
+  };
+  draw();
+  const listEl=w.querySelector('#fbList');
+  listEl.addEventListener('click', e=>{
+    const r=e.target.closest('[data-fb]'); if(!r) return;
+    listEl.querySelectorAll('[data-fb]').forEach(o=>o.classList.remove('on'));
+    r.classList.add('on'); idx=+r.dataset.fb; draw();
+  });
+  const cnt=w.querySelector('#fbCount');
+  w.querySelectorAll('[data-fbg]').forEach(g=>g.addEventListener('click', ()=>{
+    w.querySelectorAll('[data-fbg]').forEach(o=>o.classList.remove('on'));
+    g.classList.add('on');
+    const fav=g.dataset.fbg==='fav';
+    listEl.innerHTML=fbRowsHTML(g.dataset.fbg);
+    if(cnt) cnt.textContent=fav?('收藏 · '+FONTS.filter(f=>f.fav).length+' 个'):('所有字体 · '+FONTS.length+' 个');
+    const first=listEl.querySelector('[data-fb]');
+    if(first){ idx=+first.dataset.fb; first.classList.add('on'); draw(); }
+  }));
+  const sl=w.querySelector('#fbSize');
+  sl.addEventListener('input', ()=>{
+    size=+sl.value; w.querySelector('#fbSizeV').textContent=size; draw();
+  });
+}
+
+/* ===================== 磁盘工具 ===================== */
+const DISKS=[
+ {n:'Macintosh HD', k:'内置 · APFS 容器', cap:500.0,
+  segs:[['系统',42,'#0a7cff'],['应用',86,'#5e5ce6'],['文稿',124,'#34c759'],['其他',60,'#ff9f0a'],['可用',188,'#d8d8dd']],
+  info:[['宗卷名称','Macintosh HD'],['格式','APFS（加密）'],['容量','500.28 GB'],['已使用','312.4 GB'],
+        ['S.M.A.R.T. 状态','已验证'],['连接方式','PCI-Express'],['设备型号','APPLE SSD AP0512Q']]},
+ {n:'Macintosh HD - 数据', k:'内置 · APFS 宗卷', cap:500.0,
+  segs:[['文稿',124,'#34c759'],['媒体',58,'#ff9f0a'],['其他',130,'#ff3b30'],['可用',188,'#d8d8dd']],
+  info:[['宗卷名称','Macintosh HD - 数据'],['格式','APFS'],['容量','500.28 GB'],['已使用','312.4 GB'],
+        ['角色','数据'],['加密','开启']]},
+ {n:'LaCie 4TB', k:'外置 · ExFAT', cap:4000.0,
+  segs:[['已用',1260,'#5e5ce6'],['可用',2740,'#d8d8dd']],
+  info:[['宗卷名称','LaCie 4TB'],['格式','ExFAT'],['容量','4.00 TB'],['已使用','1.23 TB'],
+        ['连接方式','USB 3.2'],['S.M.A.R.T. 状态','已验证']]},
+];
+function diskutilityBody(){
+  const rows=DISKS.map((d,i)=>`<div class="it${i===0?' on':''}" data-du="${i}">
+      <span class="ic">${sym('disk',15)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.n}</span></div>`);
+  return `<div class="dua">
+    <div class="src"><h4>内置</h4>${rows.slice(0,2).join('')}<h4>外置</h4>${rows.slice(2).join('')}</div>
+    <div class="main"><div class="duinfo" id="duBody"></div></div>
+  </div>`;
+}
+function duHTML(d){
+  const used=d.cap-d.segs[d.segs.length-1][1]/ (d.cap>1000?1000:1);
+  const total=d.segs.reduce((a,s)=>a+s[1],0);
+  return `<div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center">${iconElHTML('diskutility')}</div>
+      <div><div style="font-size:16px;font-weight:700;color:#1d1d1f">${d.n}</div>
+        <div class="subtle" style="margin-top:2px">${d.k}</div></div>
+      <div style="margin-left:auto"><button class="dubtn go" data-dufirst>急救</button></div>
+    </div>
+    <div class="ducap">${d.segs.map(s=>`<i style="width:${(s[1]/total*100).toFixed(2)}%;background:${s[2]}"></i>`).join('')}</div>
+    <div class="duleg">${d.segs.map(s=>`<span><b style="background:${s[2]}"></b>${s[0]} ${s[1]} GB</span>`).join('')}</div>
+    <dl class="dukv">${d.info.map(kv=>`<dt>${kv[0]}</dt><dd>${kv[1]}</dd>`).join('')}</dl>
+    <div id="duProg" style="margin-top:18px;display:none">
+      <div style="height:5px;border-radius:3px;background:rgba(0,0,0,.1);overflow:hidden"><i style="display:block;height:100%;width:0;background:#0a7cff;transition:width .2s"></i></div>
+      <div class="subtle" style="margin-top:7px">正在检查宗卷…</div>
+    </div>`;
+}
+function wireDiskUtility(w){
+  const body=w.querySelector('#duBody');
+  let idx=0;
+  const draw=()=>{ body.innerHTML=duHTML(DISKS[idx]); };
+  draw();
+  w.querySelectorAll('[data-du]').forEach(it=>it.addEventListener('click', ()=>{
+    w.querySelectorAll('[data-du]').forEach(o=>o.classList.remove('on'));
+    it.classList.add('on'); idx=+it.dataset.du; draw();
+  }));
+  body.addEventListener('click', e=>{
+    if(!e.target.closest('[data-dufirst]')) return;
+    const box=body.querySelector('#duProg'), bar=box.querySelector('i'), txt=box.querySelector('.subtle');
+    box.style.display='block'; bar.style.width='0'; txt.textContent='正在检查宗卷…';
+    let p=0;
+    const t=setInterval(()=>{
+      if(!document.body.contains(w)){ clearInterval(t); return; }
+      p+=Math.random()*16+6; if(p>100) p=100;
+      bar.style.width=p+'%';
+      if(p>=100){ clearInterval(t); txt.textContent='宗卷似乎没有问题。（演示）'; }
+    }, 220);
+  });
+}
+
+/* ===================== 脚本编辑器 ===================== */
+const SE_DEFAULT = `// 脚本编辑器 · 支持运行 JavaScript
+const apps = ['访达', '启动台', 'Safari', '邮件', '音乐'];
+
+apps.forEach((name, i) => {
+  console.log((i + 1) + '. ' + name);
+});
+
+const size = apps.length;
+console.log('共 ' + size + ' 个应用');
+`;
+const SE_SCRIPTS=[
+ {n:'应用清单.js', code:SE_DEFAULT},
+ {n:'斐波那契.js', code:[
+  '// 斐波那契数列前 12 项',
+  'let a = 0, b = 1, seq = [];',
+  'for (let i = 0; i < 12; i++) {',
+  '  seq.push(a);',
+  '  const t = a + b; a = b; b = t;',
+  '}',
+  'console.log(seq.join(", "));',
+  'console.log("总和 = " + seq.reduce((x, y) => x + y, 0));',
+ ].join('\n')},
+ {n:'圆角计算.js', code:[
+  '// 按 8pt 栅格换算窗口尺寸',
+  'const rows = [',
+  '  { name: "关于本机", w: 320, h: 300 },',
+  '  { name: "访达", w: 880, h: 560 },',
+  '  { name: "终端", w: 720, h: 440 },',
+  '];',
+  'const snap = v => Math.round(v / 8) * 8;',
+  'rows.forEach(r => {',
+  '  console.log(r.name + ": " + snap(r.w) + " × " + snap(r.h));',
+  '});',
+ ].join('\n')},
+ {n:'问候.js', code:[
+  '// 当前时间问候',
+  'const h = new Date().getHours();',
+  'const part = h < 6 ? "凌晨" : h < 12 ? "上午" : h < 18 ? "下午" : "晚上";',
+  'console.log("Good " + part + "，欢迎回来。");',
+  'console.log("现在是 " + new Date().toLocaleTimeString());',
+ ].join('\n')},
+];
+function scriptEditorBody(){
+  const list=SE_SCRIPTS.map((s,i)=>`<div class="it${i===0?' on':''}" data-se="${i}">
+      <span class="ic">${sym('note',14)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.n}</span></div>`).join('');
+  return `<div class="sea">
+    <div class="src" style="width:156px;flex-basis:156px"><h4>脚本</h4>${list}
+      <div style="padding:10px 9px;font-size:11px;color:#9a9a9e;line-height:1.5">运行结果显示在编辑器下方</div></div>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div class="sebar">
+        <button class="dubtn go" data-serun style="background:#0a7cff;border-color:transparent;color:#fff;height:24px;padding:0 12px">▶ 运行</button>
+        <button class="dubtn" data-seclear style="height:24px">清除</button>
+        <div style="margin-left:auto;font-size:11.5px;color:#8a8a8e" id="seName">JavaScript · 应用清单.js</div>
+      </div>
+      <div class="secode">
+        <div class="seln" id="seLn"></div>
+        <textarea id="seCode" spellcheck="false">${SE_DEFAULT}</textarea>
+      </div>
+      <div class="seout" id="seOut">就绪 · 点击「运行」执行脚本</div>
+    </div>
+  </div>`;
+}
+function wireScriptEditor(w){
+  const ta=w.querySelector('#seCode'), ln=w.querySelector('#seLn'), out=w.querySelector('#seOut');
+  const paintLn=()=>{
+    const n=ta.value.split('\n').length;
+    ln.innerHTML=Array.from({length:n},(_,i)=>i+1).join('<br>');
+  };
+  paintLn();
+  const nameEl=w.querySelector('#seName');
+  w.querySelectorAll('[data-se]').forEach(it=>it.addEventListener('click', ()=>{
+    w.querySelectorAll('.src .it').forEach(o=>o.classList.remove('on')); it.classList.add('on');
+    const s=SE_SCRIPTS[+it.dataset.se];
+    ta.value=s.code; paintLn(); ta.scrollTop=0; ln.scrollTop=0;
+    if(nameEl) nameEl.textContent='JavaScript · '+s.n;
+    out.style.color=''; out.textContent='已载入「'+s.n+'」· 点击「运行」执行';
+  }));
+  ta.addEventListener('input', paintLn);
+  ta.addEventListener('scroll', ()=>{ ln.scrollTop=ta.scrollTop; });
+  w.querySelector('[data-serun]').addEventListener('click', ()=>{
+    const buf=[];
+    const fake={ log:(...a)=>buf.push(a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')),
+                 error:(...a)=>buf.push('✗ '+a.join(' ')), warn:(...a)=>buf.push('! '+a.join(' ')) };
+    try{
+      const fn=new Function('console','say', ta.value);
+      fn(fake, s=>buf.push('say: '+s));
+      out.style.color='';
+      out.textContent=(buf.length?buf.join('\n'):'（脚本执行完毕，没有输出）')+'\n\n— 退出码 0 —';
+    }catch(err){
+      out.style.color='#d70015';
+      out.textContent='✗ '+err.name+': '+err.message;
+    }
+  });
+  w.querySelector('[data-seclear]').addEventListener('click', ()=>{ out.style.color=''; out.textContent=''; });
+}
+
+/* ===================== 便签 ===================== */
+const ST_NOTES=[
+ {c:'#fff7b0', t:'待办\n· 校对窗口圆角与阴影\n· 把日历图标接上系统时间\n· 打包 zip 并写 README'},
+ {c:'#cfe4fb', t:'快捷键\n⌘N 新建窗口\n⌘W 关闭窗口\n⌘M 最小化\n⌃⌘Q 锁定屏幕'},
+ {c:'#d9f2c8', t:'灵感\n设置面板的分组标签用 .src 样式，比自绘更统一。'},
+ {c:'#f8d4e2', t:'读书笔记\n留白不是空的，它让内容有了节奏。——《设计中的设计》'},
+];
+function stickiesBody(){
+  const list=ST_NOTES.map((n,i)=>`<div class="it${i===0?' on':''}" data-st="${i}">
+      <span class="ic">${sym('note',14)}</span><span class="stnm">${(n.t.split('\n')[0]||'便签')}</span></div>`).join('');
+  return `<div class="sta">
+    <div class="src" style="width:140px;flex-basis:140px"><h4>便签</h4>${list}
+      <div class="it" data-stnew><span class="ic">${sym('plus',13)}</span><span>新建便签</span></div></div>
+    <div class="sticky" id="stickyPane">
+      <textarea id="stText" spellcheck="false">${ST_NOTES[0].t}</textarea>
+      <div class="stickbar">
+        <div class="dotc" data-sc="#fff7b0" style="background:#fff7b0"></div>
+        <div class="dotc" data-sc="#d9f2c8" style="background:#d9f2c8"></div>
+        <div class="dotc" data-sc="#cfe4fb" style="background:#cfe4fb"></div>
+        <div class="dotc" data-sc="#f8d4e2" style="background:#f8d4e2"></div>
+        <div class="dotc" data-sc="#e6e1f7" style="background:#e6e1f7"></div>
+      </div>
+    </div>
+  </div>`;
+}
+function wireStickies(w){
+  const st=w.querySelector('#stickyPane');
+  const ta=w.querySelector('#stText');
+  let idx=0;
+  const paint=()=>{
+    st.style.background=ST_NOTES[idx].c;
+    w.querySelectorAll('[data-sc]').forEach(d=>{
+      d.style.outline = d.dataset.sc===ST_NOTES[idx].c ? '2px solid rgba(0,0,0,.28)' : 'none';
+      d.style.outlineOffset = '2px';
+    });
+  };
+  const pick=i=>{
+    idx=i; ta.value=ST_NOTES[i].t;
+    w.querySelectorAll('[data-st]').forEach(o=>o.classList.remove('on'));
+    const it=w.querySelector('[data-st="'+i+'"]'); if(it) it.classList.add('on');
+    paint(); ta.scrollTop=0;
+  };
+  paint();
+  w.querySelectorAll('[data-st]').forEach(it=>it.addEventListener('click', ()=>pick(+it.dataset.st)));
+  const nw=w.querySelector('[data-stnew]');
+  if(nw) nw.addEventListener('click', ()=>{
+    ST_NOTES.push({c:'#fff7b0', t:'新便签\n'});
+    const i=ST_NOTES.length-1;
+    const src=w.querySelector('.src');
+    const div=document.createElement('div');
+    div.className='it'; div.dataset.st=i;
+    div.innerHTML='<span class="ic">'+sym('note',14)+'</span><span class="stnm">新便签</span>';
+    div.addEventListener('click', ()=>pick(i));
+    src.insertBefore(div, nw);
+    pick(i); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  });
+  ta.addEventListener('input', ()=>{
+    ST_NOTES[idx].t=ta.value;
+    const it=w.querySelector('[data-st="'+idx+'"] .stnm');
+    if(it) it.textContent=(ta.value.split('\n')[0]||'便签').slice(0,12);
+  });
+  w.querySelectorAll('[data-sc]').forEach(d=>d.addEventListener('click', ()=>{
+    ST_NOTES[idx].c=d.dataset.sc;
+    st.style.background=d.dataset.sc;
+    paint();
+  }));
+}
+
+/* ===================== 时间机器 ===================== */
+/* 备份时间按当前时间倒推生成，避免出现"14:32 备份 / 2 分钟前"却比现在晚的穿帮 */
+const TM_SNAPS=(()=>{
+  const pad=n=>String(n).padStart(2,'0');
+  const now=new Date();
+  const start=new Date(now); start.setHours(0,0,0,0);
+  const mk=(minAgo, label)=>{
+    const t=new Date(now.getTime()-minAgo*60000);
+    const t0=new Date(t); t0.setHours(0,0,0,0);
+    const diff=Math.round((start-t0)/86400000);
+    const day = diff<=0?'今天':diff===1?'昨天':diff===2?'前天':diff<7?('周'+'日一二三四五六'[t.getDay()]):'上周';
+    return {d:day+' '+pad(t.getHours())+':'+pad(t.getMinutes()), s:label};
+  };
+  return [
+    Object.assign(mk(2,'2 分钟前'), {n:'本次备份'}),
+    mk(120,'2 小时前'),
+    mk(20*60,'20 小时前'),
+    mk(29*60,'1 天前'),
+    mk(3*24*60,'3 天前'),
+    mk(8*24*60,'1 周前'),
+  ];
+})();
+const TM_FILES=[
+ ['folder','桌面','1.2 GB'],['folder','文稿','4.8 GB'],['folder','下载','860 MB'],
+ ['folder','图片','12.4 GB'],['folder','电影','28.6 GB'],['folder','音乐','6.1 GB'],
+ ['app','访达',''],['app','系统设置',''],
+];
+function timeMachineBody(){
+  const list=TM_SNAPS.map((s,i)=>`<div class="tmsnap${i===0?' on':''}" data-tms="${i}">${s.d}<i>${s.s}</i></div>`).join('');
+  const files=TM_FILES.map((f,i)=>`<div class="tmf" data-tmf="${i}">
+      <img src="assets/icons/${f[0]==='app'?'settings':'folder'}.png" alt="">
+      <span style="flex:1">${f[1]}</span><span style="color:rgba(255,255,255,.42);font-size:11.5px">${f[2]}</span></div>`).join('');
+  return `<div class="tma"><div class="tmapp" style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <div class="tmstars" id="tmStars"></div>
+    <div style="position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:.5px solid rgba(255,255,255,.1)">
+      <div style="font-size:13px;font-weight:700">时间机器</div>
+      <div style="font-size:11.5px;color:rgba(255,255,255,.5)">上次备份：${TM_SNAPS[0].d}</div>
+      <button class="dubtn go" data-tmbackup style="margin-left:auto;height:24px;background:#0a7cff;color:#fff;border-color:transparent">立即备份</button>
+    </div>
+    <div class="tmwrap">
+      <div class="tmlist">${list}</div>
+      <div class="tmmain">
+        <div class="tmfiles" id="tmFiles">${files}</div>
+        <div class="tmbar">
+          <span style="font-size:11.5px;color:rgba(255,255,255,.55)" id="tmSel">拖动时间轴</span>
+          <input type="range" id="tmRange" min="0" max="5" value="0">
+          <span style="font-size:11.5px;color:rgba(255,255,255,.8);width:78px;text-align:right" id="tmWhen">${TM_SNAPS[0].d}</span>
+        </div>
+      </div>
+    </div>
+  </div></div>`;
+}
+function wireTimeMachine(w){
+  const stars=w.querySelector('#tmStars');
+  let h='';
+  for(let i=0;i<70;i++){
+    const x=Math.random()*100, y=Math.random()*100, r=Math.random()*1.3+.4, o=(Math.random()*.6+.2).toFixed(2);
+    h+='<i style="position:absolute;left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%;width:'+r.toFixed(1)+'px;height:'+r.toFixed(1)+'px;border-radius:50%;background:#fff;opacity:'+o+'"></i>';
+  }
+  stars.innerHTML=h;
+  const rng=w.querySelector('#tmRange'), when=w.querySelector('#tmWhen');
+  const pick=i=>{
+    w.querySelectorAll('[data-tms]').forEach(o=>o.classList.remove('on'));
+    w.querySelector('[data-tms="'+i+'"]').classList.add('on');
+    rng.value=i; when.textContent=TM_SNAPS[i].d;
+  };
+  rng.addEventListener('input', ()=>pick(+rng.value));
+  w.querySelectorAll('[data-tms]').forEach(el=>el.addEventListener('click', ()=>pick(+el.dataset.tms)));
+  const sel=w.querySelector('#tmSel');
+  w.querySelectorAll('[data-tmf]').forEach(el=>el.addEventListener('click', ()=>{
+    w.querySelectorAll('[data-tmf]').forEach(o=>o.classList.remove('on'));
+    el.classList.add('on');
+    const f=TM_FILES[+el.dataset.tmf];
+    if(sel) sel.textContent='已选择 '+f[1];
+  }));
+  w.querySelector('[data-tmbackup]').addEventListener('click', e=>{
+    const b=e.currentTarget; b.textContent='备份中…'; b.style.opacity='.7';
+    setTimeout(()=>{ b.textContent='立即备份'; b.style.opacity=''; }, 1800);
+  });
+}
+
+
+/* ===================== 系统信息 ===================== */
+const SYS_CATS={
+  hardware:{ n:'硬件', title:'硬件概览', rows:[
+    ['型号名称','MacBook Pro'],['型号标识符','Mac15,6'],['芯片','Apple M3 Pro'],
+    ['核心总数','12（6 性能核心 + 6 能效核心）'],['内存','36 GB 统一内存'],['序列号','C02XK2L8MD6M'],
+    ['硬件 UUID','7F1A2B4C-9E3D-4A5F-8C21-6D0B7E4A9F13'],['图形卡','Apple M3 Pro（18 核）'],
+    ['显示器','内置 Liquid 视网膜 XDR 显示屏 · 14 英寸'],['分辨率','3024 × 1964（254 ppi）']]},
+  software:{ n:'软件', title:'软件概览', rows:[
+    ['macOS','Sonoma 14.5（23F79）'],['系统启动时间','2024年7月12日 09:14'],
+    ['启动宗卷','Macintosh HD'],['启动模式','正常'],['电脑名称','MacBook Pro'],
+    ['本地主机名','MacBook-Pro.local'],['用户','user'],['安全启动','完整安全性'],
+    ['系统完整性保护','已启用'],['文件保险箱','已启用']]},
+  network:{ n:'网络', title:'网络概览', rows:[
+    ['Wi-Fi','已连接 · Home-5G'],['IP 地址','192.168.1.24'],['子网掩码','255.255.255.0'],
+    ['路由器','192.168.1.1'],['DNS','192.168.1.1 · 223.5.5.5'],
+    ['MAC 地址','A8:5C:2C:4E:91:0B'],['协议','802.11ax（Wi-Fi 6）'],['安全类型','WPA3 个人级'],
+    ['蓝牙','已开启'],['附近设备','AirPods Pro · Magic Trackpad']]},
+  storage:{ n:'存储空间', title:'存储空间', rows:[
+    ['宗卷','Macintosh HD'],['容量','500.28 GB'],['可用','188.1 GB'],
+    ['已使用','312.4 GB'],['系统数据','62.3 GB'],['应用程序','86.2 GB'],
+    ['文稿','124.1 GB'],['照片','28.6 GB'],['其他宗卷','11.2 GB'],['格式','APFS（加密）']]},
+};
+function sysinfoBody(){
+  const keys=Object.keys(SYS_CATS);
+  const side=keys.map((k,i)=>`<div class="it${i===0?' on':''}" data-syc="${k}">
+      <span class="ic">${sym(k==='network'?'wifi':k==='storage'?'disk':'screen',15)}</span><span>${SYS_CATS[k].n}</span></div>`).join('');
+  return `<div class="sya">
+    <div class="syhero">
+      <img src="assets/macbook.png" alt="MacBook Pro">
+      <div><div class="t1">MacBook Pro</div>
+        <div class="t2">14 英寸 · Apple M3 Pro · 36 GB</div>
+        <div class="t2" style="margin-top:8px">macOS Sonoma 14.5</div></div>
+    </div>
+    <div style="flex:1;min-height:0;display:flex">
+      <div class="src" style="width:150px;flex-basis:150px"><h4>分类</h4>${side}</div>
+      <div class="sybody" id="syBody"></div>
+    </div>
+  </div>`;
+}
+function syTableHTML(cat){
+  const c=SYS_CATS[cat];
+  return `<div style="font-size:14px;font-weight:700;color:#1d1d1f;margin-bottom:12px">${c.title}</div>
+    <div class="sykv">${c.rows.map(r=>`<div>${r[0]}</div><div>${r[1]}</div>`).join('')}</div>`;
+}
+function wireSysInfo(w){
+  const body=w.querySelector('#syBody');
+  body.innerHTML=syTableHTML('hardware');
+  w.querySelectorAll('[data-syc]').forEach(it=>it.addEventListener('click', ()=>{
+    w.querySelectorAll('[data-syc]').forEach(o=>o.classList.remove('on'));
+    it.classList.add('on'); body.innerHTML=syTableHTML(it.dataset.syc);
+  }));
+}
+
+/* ===================== 控制台 ===================== */
+const CS_SOURCES=['系统日志','安装日志','Wi-Fi 日志','蓝牙日志','崩溃报告'];
+const CS_TPL={
+ '系统日志':[
+  ['com.apple.WindowServer','显示配置已更新：主显示器 3024×1964 @2x'],
+  ['com.apple.dock','应用启动动画完成，耗时 187ms'],
+  ['kernel','AppleSMC：温度传感器读数正常（42.3°C）'],
+  ['com.apple.launchd','后台项目 com.apple.spotlight 已按需唤醒'],
+  ['com.apple.syslogd','ASL 存储模块已轮转，丢弃 0 条记录'],
+  ['com.apple.Safari','网页进程内存回收：释放 38 MB'],
+  ['com.apple.mDNSResponder','缓存刷新完成，共 214 条记录'],
+  ['com.apple.powerd','电源状态：使用电池，剩余 86%'],
+  ['com.apple.WindowServer','窗口合成器帧率恢复 120Hz'],
+  ['kernel','IOConsoleUsers：用户会话已就绪'],
+ ],
+ '安装日志':[
+  ['installd','准备安装 macOS Sonoma 14.5（23F79）'],
+  ['installd','校验包签名：Apple Mac OS X 安装器 — 通过'],
+  ['packagekitd','展开 Payload：/System/Library/CoreServices（412 MB）'],
+  ['installd','写入宗卷 Macintosh HD，剩余空间 188.1 GB'],
+  ['installd','更新启动缓存：1,284 个 kext'],
+  ['installd','安装完成，用时 8 分 42 秒'],
+  ['softwareupdated','已安装「Safari 17.5」更新（142 MB）'],
+  ['softwareupdated','已安装「Xcode 命令行工具」更新'],
+  ['installd','清理临时目录 /var/folders/…/T（释放 2.1 GB）'],
+  ['softwareupdated','后台检查：无可用更新'],
+ ],
+ 'Wi-Fi 日志':[
+  ['com.apple.Wi-Fi','扫描完成：发现 14 个网络'],
+  ['com.apple.Wi-Fi','已加入网络 Home-5G，信号强度 -47 dBm'],
+  ['com.apple.Wi-Fi','认证方式：WPA3 个人级，信道 149（5GHz）'],
+  ['com.apple.Wi-Fi','DHCP 租约获取成功：192.168.1.24'],
+  ['com.apple.Wi-Fi','漫游评估：当前 BSSID 信号最优，保持连接'],
+  ['com.apple.Wi-Fi','链路速率协商：1200 Mbps（802.11ax）'],
+  ['com.apple.Wi-Fi','省电模式已启用：监听间隔 100ms'],
+  ['com.apple.Wi-Fi','DNS 解析：apple.com → 17.253.144.10（12ms）'],
+  ['com.apple.Wi-Fi','后台扫描：RSSI -52 dBm，噪声 -92 dBm'],
+  ['com.apple.Wi-Fi','已断开 Office-Guest（用户请求）'],
+ ],
+ '蓝牙日志':[
+  ['com.apple.bluetoothd','控制器已启动：BCM4387，固件 22.5'],
+  ['com.apple.bluetoothd','HFP 通道就绪：AirPods Pro'],
+  ['com.apple.bluetoothd','LE 连接参数更新：间隔 15ms，延迟 0'],
+  ['com.apple.bluetoothd','已连接 Magic Trackpad，电量 78%'],
+  ['com.apple.bluetoothd','A2DP 音频流开始：44.1kHz / 16bit'],
+  ['com.apple.bluetoothd','设备缓存刷新：6 个已知设备'],
+  ['com.apple.bluetoothd','信号质量：AirPods Pro RSSI -58 dBm'],
+  ['com.apple.bluetoothd','配对请求已拒绝（超时）'],
+  ['com.apple.bluetoothd','低功耗广播：关闭（省电）'],
+  ['com.apple.bluetoothd','服务发现完成：HID / A2DP / HFP'],
+ ],
+ '崩溃报告':[
+  ['ReportCrash','已捕获 com.apple.Safari 网页进程异常（SIGSEGV）'],
+  ['ReportCrash','已写入 ~/Library/Logs/DiagnosticReports/Safari-07-12.ips'],
+  ['ReportCrash','符号化完成：栈帧 42 层'],
+  ['ReportCrash','已捕获 WindowServer 唤醒超时（0x1000009）'],
+  ['ReportCrash','诊断报告已上传：匿名，不含用户数据'],
+  ['ReportCrash','已捕获 Xcode 索引服务异常退出（SIGABRT）'],
+  ['ReportCrash','报告清理：保留最近 30 天，共 12 份'],
+  ['ReportCrash','未发现内核恐慌记录'],
+  ['ReportCrash','已捕获 Preview 沙盒权限拒绝'],
+  ['ReportCrash','统计：本周 3 次崩溃，均为第三方插件'],
+ ],
+};
+const CS_DEV=[
+ ['com.apple.SystemProfiler','型号：MacBook Pro（Mac15,6）'],
+ ['kernel','芯片：Apple M3 Pro · 12 核（6P + 6E）'],
+ ['kernel','内存：36 GB 统一内存 · 带宽 150 GB/s'],
+ ['com.apple.diskarbitrationd','启动宗卷：Macintosh HD（APFS 加密）'],
+ ['com.apple.SystemProfiler','序列号：C02XK2L8MD6M'],
+ ['kernel','运行时间：3 天 7 小时 12 分'],
+ ['com.apple.powerd','电池健康：94% · 循环 128 次'],
+ ['com.apple.SystemProfiler','显示器：Liquid 视网膜 XDR · 3024×1964'],
+];
+function tsNow(off){
+  const d=new Date(Date.now()-(off||0)*1000);
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'.'+
+    String(Math.floor(Math.random()*900)+100);
+}
+function consoleBody(){
+  const side=CS_SOURCES.map((s,i)=>`<div class="it${i===0?' on':''}" data-cs="${i}">
+      <span class="ic">${sym('list',15)}</span><span>${s}</span></div>`).join('');
+  return `<div class="csa">
+    <div class="src" style="width:168px;flex-basis:168px"><h4>日志报告</h4>${side}
+      <h4>设备</h4>
+      <div class="it" data-csdev><span class="ic">${sym('disk',15)}</span><span>MacBook Pro</span></div></div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+      <div class="sebar" style="background:rgba(0,0,0,.03)">
+        <button class="dubtn" data-cspause style="height:23px">暂停</button>
+        <button class="dubtn" data-csclear style="height:23px">清除</button>
+        <div style="margin-left:auto;font-size:11px;color:#8a8a8e"><b id="csSrc" style="font-weight:600;color:#3a3a40">系统日志</b> · 流式日志 · 实时</div>
+      </div>
+      <div class="cslog" id="csLog"></div>
+    </div>
+  </div>`;
+}
+function wireConsole(w){
+  const log=w.querySelector('#csLog');
+  const head=w.querySelector('#csSrc');
+  let paused=false, n=0, cur='系统日志';
+  const arr=()=> cur==='设备' ? CS_DEV : (CS_TPL[cur]||CS_TPL['系统日志']);
+  const line=(src,msg,off,idx)=>'<div>'+tsNow(off)+' <b>'+src+'</b>['+(120+idx*7)+']: '+msg+'</div>';
+  const seed=()=>{
+    const a=arr();
+    log.innerHTML='';
+    for(let i=18;i>0;i--){
+      const [src,msg]=a[(18-i)%a.length];
+      log.insertAdjacentHTML('beforeend', line(src,msg,i*7,18-i));
+    }
+    n=0; log.scrollTop=log.scrollHeight;
+  };
+  seed();
+  const push=()=>{
+    if(paused || !document.body.contains(w)) return;
+    const a=arr();
+    const [src,msg]=a[n%a.length];
+    log.insertAdjacentHTML('beforeend', line(src,msg,0,n));
+    n++;
+    if(log.scrollHeight-log.scrollTop-log.clientHeight < 60) log.scrollTop=log.scrollHeight;
+    while(log.children.length>260) log.removeChild(log.firstChild);
+  };
+  const ticker = setInterval(()=>{
+    if(!document.body.contains(w)){ clearInterval(ticker); return; }   /* 窗口关掉后停止，避免定时器越积越多 */
+    push();
+  }, 1400);
+  w.querySelector('[data-cspause]').addEventListener('click', e=>{
+    paused=!paused; e.currentTarget.textContent=paused?'继续':'暂停';
+  });
+  w.querySelector('[data-csclear]').addEventListener('click', ()=>{ log.innerHTML=''; n=0; });
+  const sel=it=>{
+    w.querySelectorAll('[data-cs],[data-csdev]').forEach(o=>o.classList.remove('on'));
+    it.classList.add('on');
+    cur=it.dataset.csdev!==undefined ? '设备' : CS_SOURCES[+it.dataset.cs];
+    if(head) head.textContent=cur;
+    seed();
+  };
+  w.querySelectorAll('[data-cs]').forEach(it=>it.addEventListener('click', ()=>sel(it)));
+  const dev=w.querySelector('[data-csdev]');
+  if(dev) dev.addEventListener('click', ()=>sel(dev));
+}
+
+/* ===================== 钥匙串访问 ===================== */
+const KEYCHAIN=[
+  ['Apple ID','Web 密码','今天 09:12','login','password'],
+  ['iCloud','Web 密码','今天 09:12','icloud','password'],
+  ['Home-5G','AirPort 网络密码','昨天 20:41','login','password'],
+  ['github.com','Web 密码','昨天 16:03','login','password'],
+  ['App Store','应用密码','7月10日','login','password'],
+  ['Wi-Fi: Office','AirPort 网络密码','7月8日','system','password'],
+  ['Apple 开发者','证书','7月2日','login','cert'],
+  ['ssh-ed25519','私钥','6月28日','login','key'],
+  ['localhost','互联网密码','6月20日','system','password'],
+  ['Time Machine','应用密码','6月11日','system','password'],
+  ['iCloud 钥匙串','Web 密码','7月9日','icloud','password'],
+  ['家庭共享','应用密码','6月30日','icloud','password'],
+  ['Wi-Fi: Home-5G','AirPort 网络密码','7月1日','system','password'],
+  ['本地主机证书','证书','5月18日','system','cert'],
+  ['nas-backup','密钥','4月9日','system','key'],
+];
+const KC_LABEL={login:'登录',icloud:'iCloud',system:'系统',password:'密码',cert:'证书',key:'密钥'};
+function keychainBody(){
+  return `<div class="kca">
+    <div class="src" style="width:172px;flex-basis:172px"><h4>钥匙串</h4>
+      <div class="it on" data-kc="login"><span class="ic">${sym('lock',15)}</span><span>登录</span></div>
+      <div class="it" data-kc="icloud"><span class="ic">${sym('lock',15)}</span><span>iCloud</span></div>
+      <div class="it" data-kc="system"><span class="ic">${sym('lock',15)}</span><span>系统</span></div>
+      <h4>类别</h4>
+      <div class="it" data-kcat="password"><span class="ic">${sym('lock',15)}</span><span>密码</span></div>
+      <div class="it" data-kcat="cert"><span class="ic">${sym('note',15)}</span><span>证书</span></div>
+      <div class="it" data-kcat="key"><span class="ic">${sym('note',15)}</span><span>密钥</span></div>
+    </div>
+    <div class="kcwrap">
+      <div class="kctop"><span id="kcCount"></span><span class="kchint" id="kcScope"></span></div>
+      <table class="ktb"><thead><tr><th style="width:44%">名称</th><th style="width:32%">种类</th><th>修改日期</th></tr></thead>
+        <tbody id="kcRows"></tbody>
+      </table>
+      <div class="kcempty" id="kcEmpty" style="display:none">此类别中没有项目</div>
+    </div>
+  </div>`;
+}
+function wireKeychain(w){
+  const tbody=w.querySelector('#kcRows'), cnt=w.querySelector('#kcCount');
+  const scope=w.querySelector('#kcScope'), empty=w.querySelector('#kcEmpty');
+  let sc={kind:'chain', v:'login'};
+  const render=()=>{
+    const rows=KEYCHAIN.map((k,i)=>({k,i})).filter(o=> sc.kind==='chain'?o.k[3]===sc.v:o.k[4]===sc.v);
+    cnt.textContent=rows.length+' 个项目';
+    scope.textContent='· '+KC_LABEL[sc.v];
+    tbody.innerHTML=rows.map(({k,i})=>`<tr data-kr="${i}"><td>${k[0]}</td><td style="color:#8a8a8e">${k[1]}</td><td style="color:#8a8a8e">${k[2]}</td></tr>`).join('');
+    empty.style.display=rows.length?'none':'block';
+    tbody.querySelectorAll('[data-kr]').forEach(tr=>tr.addEventListener('click', ()=>{
+      tbody.querySelectorAll('[data-kr]').forEach(o=>o.classList.remove('on'));
+      tr.classList.add('on');
+    }));
+  };
+  render();
+  const pick=(el,kind)=>{
+    w.querySelectorAll('[data-kc],[data-kcat]').forEach(o=>o.classList.remove('on'));
+    el.classList.add('on');
+    sc={kind, v: kind==='chain'?el.dataset.kc:el.dataset.kcat};
+    render();
+  };
+  w.querySelectorAll('[data-kc]').forEach(it=>it.addEventListener('click', ()=>pick(it,'chain')));
+  w.querySelectorAll('[data-kcat]').forEach(it=>it.addEventListener('click', ()=>pick(it,'cat')));
+}
+
+/* ===================== 自动操作 ===================== */
+const AU_LIB=[['文件与文件夹','获取指定的访达项目','重新命名访达项目','移动到文件夹','新建文件夹'],
+              ['照片','导入照片','裁剪图像','转换为 JPEG'],
+              ['文本','获取文本','更改文本大小写','过滤段落'],
+              ['实用工具','运行 Shell 脚本','显示通知','暂停']];
+function automatorBody(){
+  const lib=AU_LIB.map((g,i)=>`<h4>${g[0]}</h4>${g.slice(1).map(a=>`<div class="it" data-au="${a}">
+      <span class="ic">${sym('grid',12)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a}</span></div>`).join('')}`).join('');
+  const steps=['获取指定的访达项目','重新命名访达项目','移动到文件夹'];
+  return `<div class="aua">
+    <div class="src" style="width:196px;flex-basis:196px"><h4>操作库</h4>${lib}</div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+      <div class="sebar" style="padding:7px 12px">
+        <button class="dubtn go" data-aurun style="height:24px;background:#0a7cff;color:#fff;border-color:transparent">▶ 运行</button>
+        <div style="margin-left:auto;font-size:11.5px;color:#8a8a8e" id="auHint">工作流 · ${steps.length} 个操作</div>
+      </div>
+      <div class="auflow" id="auFlow">
+        ${steps.map((s,i)=>`<div class="austep" data-aui="${i}"><span class="n">${i+1}</span>
+          <div style="flex:1"><div style="font-size:12px;font-weight:600">${s}</div>
+            <div style="font-size:11px;color:#8a8a8e;margin-top:2px">${i===0?'桌面/项目 2026':i===1?'添加前缀「归档-」':'移动到 桌面/备份'}</div></div>
+          <span class="audel" title="移除该操作">✕</span><span style="color:#c0c0c6">⋮⋮</span></div>`).join('')}
+      </div>
+      <div class="auopts" id="auOpts" hidden></div>
+    </div>
+  </div>`;
+}
+function wireAutomator(w){
+  const hint=w.querySelector('#auHint');
+  w.querySelector('[data-aurun]').addEventListener('click', ()=>{
+    const steps=[...w.querySelectorAll('[data-aui]')];
+    steps.forEach(s=>s.classList.remove('on'));
+    hint.textContent='正在运行…';
+    if(opts) opts.hidden=true;
+    steps.forEach((s,i)=>{
+      setTimeout(()=>{
+        if(!document.body.contains(w)) return;
+        steps.forEach(o=>o.classList.remove('on'));
+        s.classList.add('on');
+        if(i===steps.length-1) setTimeout(()=>{ if(document.body.contains(w)) hint.textContent='已完成 · '+steps.length+' 个操作'; }, 520);
+      }, 380*i);
+    });
+  });
+  const flow=w.querySelector('#auFlow');
+  const opts=w.querySelector('#auOpts');
+  const AU_PARM={
+    '获取指定的访达项目':[['位置','桌面/项目 2026'],['排序方式','按名称','sel',['按名称','按日期','按大小']],['包含子文件夹','否','sel',['是','否']]],
+    '重新命名访达项目':[['查找','.pdf'],['替换为','归档-.pdf'],['应用到','仅文件','sel',['仅文件','文件与文件夹']]],
+    '移动到文件夹':[['目标','桌面/备份'],['重名时','询问','sel',['询问','替换','保留两者']],['保留原文件','否','sel',['是','否']]],
+  };
+  const showOpts=step=>{
+    const nameEl=step.querySelector('div[style*="600"]');
+    const name=(nameEl?nameEl.textContent:'操作').trim();
+    const ps=AU_PARM[name]||[['参数','默认值']];
+    opts.hidden=false;
+    opts.innerHTML='<div class="hd">'+name+'</div>'+
+      ps.map(([k,v,t,o])=>'<div class="r"><label>'+k+'</label>'+
+        (t==='sel'
+          ? '<select>'+o.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('')+'</select>'
+          : '<input value="'+v+'">')+'</div>').join('')+
+      '<div class="r" style="margin:9px 0 0"><button class="dubtn" data-auapply style="height:23px">应用</button>'+
+      '<span style="color:#8a8a8e;font-size:11px">参数仅在本工作流内生效</span></div>';
+  };
+  const renum=()=>{
+    const n=flow.querySelectorAll('.austep').length;
+    flow.querySelectorAll('.austep').forEach((s,i)=>{
+      const num=s.querySelector('.n'); if(num) num.textContent=i+1;
+    });
+    hint.textContent=n?('工作流 · '+n+' 个操作'):'工作流为空 · 从左侧添加操作';
+  };
+  flow.addEventListener('click', e=>{
+    const d=e.target.closest('.audel');
+    if(d){
+      e.stopPropagation();
+      const step=d.closest('.austep');
+      step.style.opacity='0'; step.style.transform='translateX(-8px)';
+      setTimeout(()=>{
+        if(step.parentNode) step.remove();
+        if(!flow.querySelector('.austep.on')) opts.hidden=true;
+        renum();
+      }, 130);
+      return;
+    }
+    const step=e.target.closest('.austep'); if(!step) return;
+    flow.querySelectorAll('.austep').forEach(s=>s.classList.remove('on'));
+    step.classList.add('on');
+    showOpts(step);
+  });
+  opts.addEventListener('click', e=>{
+    if(e.target.closest('[data-auapply]')){
+      const on=flow.querySelector('.austep.on');
+      toast('已应用「'+((on&&on.querySelector('div[style*="600"]'))||{textContent:'操作'}).textContent.trim()+'」的参数');
+    }
+  });
+  w.querySelectorAll('[data-au]').forEach(it=>it.addEventListener('click', ()=>{
+    const div=document.createElement('div');
+    div.className='austep';
+    const n=flow.querySelectorAll('.austep').length+1;
+    div.innerHTML='<span class="n">'+n+'</span><div style="flex:1"><div style="font-size:12px;font-weight:600">'+it.dataset.au+
+      '</div><div style="font-size:11px;color:#8a8a8e;margin-top:2px">刚刚添加</div></div><span class="audel" title="移除该操作">✕</span><span style="color:#c0c0c6">⋮⋮</span>';
+    flow.appendChild(div);
+    renum();
+    flow.querySelectorAll('.austep').forEach(s=>s.classList.remove('on'));
+    div.classList.add('on'); showOpts(div);
+  }));
+}
+
 function wireCalc(w){
   const disp = w.querySelector('#calcDisp');
   const exp  = w.querySelector('#calcExp');
@@ -4266,12 +6353,38 @@ function wireNotes(w){
     });
   });
   wireChecks();
+
+  /* 工具栏：新建 / 共享（原先点了没反应） */
+  const shareBtn = w.querySelector('.ntb .nb[title="共享"]');
+  if(shareBtn) shareBtn.addEventListener('click', ()=> toast('已生成共享链接（演示）'));
+  const newBtn = w.querySelector('.ntb .nb[title="新建备忘录"]');
+  if(newBtn) newBtn.addEventListener('click', ()=>{
+    const side = w.querySelector('.notes .side');
+    const div = document.createElement('div');
+    div.className = 'n active';
+    div.dataset.title = '新备忘录';
+    div.innerHTML = '<div class="nh"><span>新备忘录</span><span class="nd">刚刚</span></div><div class="np">无附加文本</div>';
+    const marks = [...side.children].filter(c=> c.textContent.trim()==='最近删除');
+    if(marks.length) side.insertBefore(div, marks[0]); else side.appendChild(div);
+    w.querySelectorAll('.notes .side .n').forEach(x=>x.classList.remove('active'));
+    div.classList.add('active');
+    title.textContent = '新备忘录';
+    date.textContent = '刚刚';
+    doc.innerHTML = '<div class="ntitle">新备忘录</div><div class="ntime">刚刚</div><p class="muted">在这里输入内容…</p>';
+    doc.focus();
+    toast('已新建备忘录');
+  });
 }
 /* ===== 各应用交互 ===== */
 function wireFinder(w){
   const main=w.querySelector('#finderMain'), search=w.querySelector('#findSearch'), status=w.querySelector('#findStatus'),
         crumb=w.querySelector('#findCrumb');
   let folder='桌面', view='grid', stack=['桌面'], sp=0;
+  const bb=w.querySelector('[data-back]'), fb=w.querySelector('[data-fwd]');
+  const syncNav=()=>{
+    if(bb) bb.style.color = sp>0 ? '' : '#b3b3b8';
+    if(fb) fb.style.color = sp<stack.length-1 ? '' : '#b3b3b8';
+  };
   const count=()=>(FS_DATA[folder]||[]).filter(f=>!search.value || f[1].toLowerCase().indexOf(search.value.toLowerCase())>=0).length;
   const paint=()=>{
     main.className = view==='list' ? 'flist' : 'fgrid';
@@ -4281,6 +6394,7 @@ function wireFinder(w){
     const pbar = w.querySelector('.fpath');
     if(pbar) pbar.innerHTML = `<span class="pth">用户</span><span class="sl">›</span><span class="pth">user</span><span class="sl">›</span><span class="pth">${folder}</span>`;
     w.__folder = folder;
+    syncNav();
     w.querySelectorAll('.src .it[data-folder]').forEach(x=> x.classList.toggle('on', x.dataset.folder===folder));
     main.querySelectorAll('.fitem, .fr').forEach(el=>{
       el.addEventListener('click', ()=>{
@@ -4303,7 +6417,6 @@ function wireFinder(w){
   w.querySelectorAll('.src .it[data-folder]').forEach(it=>{
     it.addEventListener('click', ()=>{ go(it.dataset.folder); });
   });
-  const bb=w.querySelector('[data-back]'), fb=w.querySelector('[data-fwd]');
   if(bb) bb.addEventListener('click', back);
   if(fb) fb.addEventListener('click', fwd);
   w.querySelectorAll('.seg button[data-view]').forEach(b=>b.addEventListener('click',()=>{
@@ -4316,7 +6429,15 @@ function wireFinder(w){
 function wireSafari(w){
   const url=w.querySelector('#safUrl'), page=w.querySelector('#safPage');
   let hist=['https://www.apple.com.cn'], idx=0;
-  const render=()=>{ page.innerHTML=safariRender(hist[idx]); url.value=hist[idx]; };
+  const btns = {
+    back: w.querySelector('[data-nav="back"]'),
+    fwd:  w.querySelector('[data-nav="fwd"]')
+  };
+  const syncNav=()=>{
+    if(btns.back) btns.back.style.color = idx>0 ? '' : '#b3b3b8';
+    if(btns.fwd)  btns.fwd.style.color  = idx<hist.length-1 ? '' : '#b3b3b8';
+  };
+  const render=()=>{ page.innerHTML=safariRender(hist[idx]); url.value=hist[idx]; page.scrollTop=0; syncNav(); };
   const go=u=>{
     u=(u||'').trim(); if(!u) return;
     if(!/^https?:\/\//.test(u)) u='https://'+u;
@@ -4325,11 +6446,20 @@ function wireSafari(w){
   url.addEventListener('keydown',e=>{ if(e.key==='Enter'){ go(url.value); url.blur(); } });
   w.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
     const a=b.dataset.nav;
-    if(a==='back'&&idx>0){ idx--; render(); }
-    else if(a==='fwd'&&idx<hist.length-1){ idx++; render(); }
-    else if(a==='reload') render();
-    else if(a==='home') go('https://www.apple.com.cn');
+    if(a==='back'){ if(idx>0){ idx--; render(); } }
+    else if(a==='fwd'){ if(idx<hist.length-1){ idx++; render(); } }
+    else if(a==='reload'){ render(); toast('已刷新'); }
+    else if(a==='home'){ go('https://www.apple.com.cn'); }
+    else if(a==='share'){ toast('已拷贝链接：'+hist[idx]); try{ navigator.clipboard.writeText(hist[idx]).catch(()=>{}); }catch(e){} }
   }));
+  /* 起始页「个人收藏」：点按真正打开对应站点 */
+  page.addEventListener('click', e=>{
+    const f = e.target.closest('[data-fav]');
+    if(!f) return;
+    const name=f.dataset.fav, u=SAFARI_FAV_URL[name];
+    if(u){ go(u); toast('正在打开「'+name+'」'); }
+    else toast('演示环境未收录「'+name+'」');
+  });
   /* 边栏：书签 / 阅读列表 */
   const side=w.querySelector('#safSide'), sb=w.querySelector('[data-safside]');
   if(sb) sb.addEventListener('click', ()=> w.querySelector('.safari').classList.toggle('no-side'));
@@ -4397,6 +6527,20 @@ function wireMail(w){
     paintSide(); paintList();
   }));
   if(search) search.addEventListener('input', ()=>{ selIdx=null; paintList(); });
+
+  /* 工具栏：删除 / 回复 / 转发（原先点了没反应） */
+  const tbBtn = t=> w.querySelector('.apptb .nb[title="'+t+'"]');
+  const delBtn = tbBtn('删除');
+  if(delBtn) delBtn.addEventListener('click', ()=>{
+    if(!selIdx){ toast('请先选择一封邮件'); return; }
+    const i = MAIL_DATA.indexOf(selIdx);
+    if(i >= 0){ MAIL_DATA.splice(i, 1); selIdx = null; paintSide(); paintList(); toast('已移到废纸篓'); }
+  });
+  const reBtn = tbBtn('回复');
+  if(reBtn) reBtn.addEventListener('click', ()=> toast(selIdx ? '正在回复「'+selIdx.subj+'」' : '请先选择一封邮件'));
+  const fwBtn = tbBtn('转发');
+  if(fwBtn) fwBtn.addEventListener('click', ()=> toast(selIdx ? '正在转发「'+selIdx.subj+'」' : '请先选择一封邮件'));
+
   paintSide(); paintList();
 }
 function wireMessages(w){
@@ -4414,6 +6558,12 @@ function wireMessages(w){
   }));
   send.addEventListener('click',doSend);
   input.addEventListener('keydown',e=>{ if(e.key==='Enter') doSend(); });
+  /* 工具栏：视频 / 音频 / 信息详情（原先点了没反应） */
+  const nbt = t=> w.querySelector('.apptb .nb[title="'+t+'"]');
+  [['视频通话','正在发起 FaceTime 视频通话…'],['音频通话','正在发起 FaceTime 音频通话…'],['信息','已显示对话详情']].forEach(([t,msg])=>{
+    const b = nbt(t);
+    if(b) b.addEventListener('click', ()=> toast(msg));
+  });
   paint();
 }
 function wireMaps(w){
@@ -4666,9 +6816,16 @@ function wireMusic(w){
     let k=(e.clientX-r.left)/Math.max(1,r.width);
     cur=Math.max(0,Math.min(1,k))*dur(); paintTime();
   };
-  bar.addEventListener('mousedown',e=>{ dragging=true; fill.classList.add('drag'); seekAt(e); e.preventDefault(); });
-  window.addEventListener('mousemove',e=>{ if(!w.isConnected){ dragging=false; return; } if(dragging) seekAt(e); });
-  window.addEventListener('mouseup',()=>{ if(dragging){ dragging=false; fill.classList.remove('drag'); } });
+  bar.addEventListener('pointerdown',e=>{
+    if(e.button!==0) return;
+    dragging=true; fill.classList.add('drag'); seekAt(e);
+    try{ bar.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  bar.addEventListener('pointermove',e=>{ if(dragging) seekAt(e); });
+  const endSeek = ()=>{ if(dragging){ dragging=false; fill.classList.remove('drag'); } };
+  bar.addEventListener('pointerup', endSeek);
+  bar.addEventListener('pointercancel', endSeek);
+  bar.addEventListener('lostpointercapture', endSeek);
   timer=setInterval(()=>{
     if(!w.isConnected){ clearInterval(timer); return; }
     if(!playing || dragging) return;
@@ -4755,7 +6912,11 @@ function wirePreview(w){
 }
 const WIRES={ finder:wireFinder, safari:wireSafari, mail:wireMail, messages:wireMessages, maps:wireMaps,
   photos:wirePhotos, facetime:wireFaceTime, calendar:wireCalendar, notes:wireNotes, reminders:wireReminders,
-  music:wireMusic, appstore:wireAppStore, settings:wireSettings, terminal:wireTerm, calculator:wireCalc, textedit:wireTextEdit, preview:wirePreview };
+  music:wireMusic, appstore:wireAppStore, settings:wireSettings, terminal:wireTerm, calculator:wireCalc, textedit:wireTextEdit, preview:wirePreview,
+  podcasts:wirePodcasts, tv:wireTV, books:wireBooks, stocks:wireStocks, news:wireNews, voicememos:wireVoiceMemos,
+  dictionary:wireDictionary, fontbook:wireFontBook, diskutility:wireDiskUtility, script_editor:wireScriptEditor,
+  stickies:wireStickies, timemachine:wireTimeMachine,
+  sysinfo:wireSysInfo, console:wireConsole, keychain:wireKeychain, automator:wireAutomator };
 
 /* ===== 桌面右键菜单 ===== */
 /* ================= 通用右键菜单（上下文菜单）系统 ================= */
@@ -4862,6 +7023,12 @@ function ctxWireLayer(el, items, depth){
     ctxWireLayer(sub, it.sub, depth + 1);
   });
 }
+
+/* 统一 HTML 转义：凡是要把用户输入拼进 innerHTML 的地方都必须过一遍 */
+function escHTML(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+window.escHTML = escHTML;
 
 function showCtx(x, y, items){
   closeCtx();
@@ -5017,6 +7184,8 @@ window.showGetInfo = showGetInfo;
 
 /* ---------- 窗口贴边（左/右半屏） ---------- */
 function tileWin(w, side){
+  /* 最大化状态下先退出全屏，否则 .max 的 !important 会盖掉贴边尺寸 */
+  if(w.classList.contains('max')){ w.classList.remove('max'); syncMaxGlyph(w); }
   const vw = window.innerWidth;
   const half = Math.round(vw / 2);
   w.style.transition = 'left .18s ease, top .18s ease, width .18s ease, height .18s ease';
@@ -5066,6 +7235,13 @@ function openFinderItem(w, name, kind){
     else toast('无法打开该文件夹');
     return;
   }
+  if(kind === 'app'){
+    const APP_BY_FILE = {'Safari':'safari','邮件':'mail','信息':'messages','日历':'calendar','照片':'photos','音乐':'music','备忘录':'notes','计算器':'calculator','终端':'terminal','设置':'settings'};
+    const k = APP_BY_FILE[name.replace(/\.app$/,'')];
+    if(k && APPS[k]){ openApp(k); return; }
+    toast(`无法打开“${name}”`);
+    return;
+  }
   const map = { pdf:'preview', image:'photos', numbers:'textedit', pages:'textedit', text:'textedit', movie:'preview' };
   const app = map[kind];
   if(app){ openApp(app); toast(`正在用「${APPS[app].name}」打开“${name}”`); }
@@ -5104,6 +7280,19 @@ function renameFinderItem(w, name){
   });
 }
 window.renameFinderItem = renameFinderItem;
+
+/* 打开废纸篓：复用访达窗口并跳到「废纸篓」 */
+function openTrash(){
+  openApp('finder');
+  let tries = 0;
+  const go = ()=>{
+    const w = openWindows.finder;
+    if(w && w.__go){ w.__go('废纸篓'); }
+    else if(tries++ < 12){ setTimeout(go, 60); }
+  };
+  setTimeout(go, 80);
+}
+window.openTrash = openTrash;
 
 /* ---------- 访达：通用文件操作 ---------- */
 function fsFolder(w){ return (w && w.__folder) || '桌面'; }
@@ -5823,9 +8012,10 @@ window.__syncDesk = ()=>{ renderDesk(); };
 
 /* ---------- 日历空白 / App Store / 系统设置 ---------- */
 function calBgCtx(win){
+  const _d = new Date(), _today = (_d.getMonth()+1)+'月'+_d.getDate()+'日';
   return [
-    { lb:'新建活动', kbd:'⌘N', ic:CIC.plus, act:()=> toast('新建活动：6月17日 · 点按时间段可调整') },
-    { lb:'显示简介', ic:CIC.info, act:()=> toast('本周共 5 个日程') },
+    { lb:'新建活动', kbd:'⌘N', ic:CIC.plus, act:()=> toast('新建活动：'+_today+' · 点按时间段可调整') },
+    { lb:'显示简介', ic:CIC.info, act:()=> toast('本周共 '+(CAL_EVENTS||[]).filter(e=>CAL_CALS[e.cal]&&CAL_CALS[e.cal].on).length+' 个日程') },
     '-',
     { lb:'以 24 小时制显示', ck:true, act:()=> toast('已使用 24 小时制') },
     { lb:'显示周末', ck:true, act:()=> toast('已显示周末') },
@@ -5882,10 +8072,15 @@ document.addEventListener('contextmenu', e=>{
     if(!di){ showCtx(e.clientX, e.clientY, dockBaseCtx()); return; }
     const key = di.dataset.app || 'trash';
     if(key === 'trash' || !APPS[key]){
+      const nTrash = (FS_DATA['废纸篓'] || []).length;
       showCtx(e.clientX, e.clientY, [
-        { hd:'废纸篓' },
-        { lb:'打开', ic:CIC.open, act:()=> toast('废纸篓是空的') },
-        { lb:'清空废纸篓', ic:CIC.trash, dis:true },
+        { hd:'废纸篓' + (nTrash ? '（' + nTrash + ' 项）' : '') },
+        { lb:'打开', ic:CIC.open, act:()=> openTrash() },
+        { lb:'清空废纸篓', ic:CIC.trash, dis:nTrash===0, act:()=>{
+            FS_DATA['废纸篓'] = [];
+            if(openWindows.finder && openWindows.finder.__refresh) openWindows.finder.__refresh();
+            toast('废纸篓已清空');
+          } },
       ]);
     } else {
       showCtx(e.clientX, e.clientY, dockCtx(key));
@@ -6037,9 +8232,8 @@ try{
   if(!isNaN(wl) && wl > 0 && WALLS[wl]){ wallIdx = wl; applyWall(wl); }
 }catch(e){}
 
-/* 首次进入：渲染桌面图标 + 打开访达，像真实 Mac 一样 */
+/* 首次进入：只渲染桌面图标；访达窗口在解锁后由 hideLock() 打开 */
 try{ renderDesk(); }catch(e){ console.warn(e); }
-setTimeout(()=> openApp('finder'), 900);
 
 </script>
 </body>
