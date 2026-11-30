@@ -283,6 +283,6 @@ bash assets/extract-macos-icons.sh
 - 若欲用於正式之產品，請自易為君所有授權之圖標與素材。
 
 ---
-## License
+## 許可
 
 [MIT](LICENSE)
